@@ -1,15 +1,20 @@
-KAVI QUOTEX SIGNAL PRO - Android Studio Project
+KAVI QUOTEX SIGNAL PRO - முழு Android Project
 
-இது APK அல்ல; Android Studio-வில் திறந்து APK உருவாக்க வேண்டிய project source.
+இந்த ZIP-ல் முழு Android Studio project உள்ளது. இது APK அல்ல; GitHub Actions மூலம் APK build செய்ய workflow சேர்க்கப்பட்டுள்ளது.
 
-APK உருவாக்க:
-1. கணினியில் Android Studio நிறுவவும்.
-2. இந்த ZIP-ஐ Extract செய்து Android Studio-வில் Open செய்யவும்.
-3. Gradle Sync முடிந்ததும் Build > Build Bundle(s) / APK(s) > Build APK(s) தேர்வு செய்யவும்.
-4. APK app/build/outputs/apk/debug/ இடத்தில் கிடைக்கும்.
+GitHub-ல் upload செய்வது:
+1. ZIP-ஐ Extract செய்யவும்.
+2. Extract ஆன KaviQuotexSignalPro_AndroidProject folder-ஐ திறக்கவும்.
+3. அதன் உள்ளே உள்ள அனைத்தையும் (app, .github, build.gradle, settings.gradle, gradle.properties, README_TAMIL.txt) GitHub repository-க்கு upload செய்யவும்.
+4. GitHub repository-ல் Actions tab திறக்கவும்.
+5. "Build KAVI QUOTEX SIGNAL PRO APK" தேர்வு செய்து "Run workflow" அழுத்தவும்.
+6. Build முடிந்ததும் workflow run பக்கத்தில் Artifacts பகுதியில் KAVI-QUOTEX-SIGNAL-PRO-APK download செய்யவும்.
+7. Artifact ZIP-ஐ extract செய்து APK-ஐ install செய்யவும்.
 
-இந்த project WebView-ல் app/assets/index.html-ஐ திறக்கும்.
-Live forex candles பெற Twelve Data API key தேவை. Provider plan-ன் data coverage, quota, licensing கட்டுப்பாடுகள் பொருந்தும். OTC data கிடையாது. Demo mode fabricated trading signals காட்டாது. Signals வெற்றி உறுதி அல்ல; app trade execute செய்யாது.
-
-Package: com.kavi.quotexsignal
-Minimum Android: 6.0 (API 23)
+கவனம்:
+- GitHub account-ல் upload மற்றும் workflow run-ஐ நீங்கள் தானே செய்ய வேண்டும்; இந்த chat-இலிருந்து உங்கள் account-ல் upload செய்ய முடியாது.
+- App UI-யில் BUY / SELL / WAIT signal states, 60-second timer, pair selector, RSI/EMA/MACD calculations உள்ளன.
+- உண்மையான live candle data-க்கு Twelve Data API key தேவை; API plan வரம்புகள் இருக்கலாம்.
+- OTC market quotes broker-generated; public forex feed மூலம் கிடைக்காது.
+- Signals கணிப்புகள் மட்டுமே; 100% வெற்றி அல்லது noise-free signal உறுதி இல்லை.
+- App தானாக Quotex trades செய்யாது.

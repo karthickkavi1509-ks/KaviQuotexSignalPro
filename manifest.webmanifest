@@ -1,0 +1,9 @@
+{
+  "name": "KAVI QUOTEX SIGNAL PRO",
+  "short_name": "KAVI SIGNAL",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#071426",
+  "theme_color": "#071426",
+  "description": "One-minute technical signal dashboard"
+}
