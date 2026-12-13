@@ -19,16 +19,16 @@ button{font-weight:bold;cursor:pointer}
 .reset{background:#ffaa00;color:black}
 #timer{text-align:center;font-size:48px;color:#00e5a0;margin:15px}
 #signal{text-align:center;font-size:30px;font-weight:bold}
-.pair-list{max-height:300px;overflow:auto}
+.pair-list{max-height:230px;overflow:auto}
 .pair{background:#20334b;padding:13px;margin:6px 0;border-radius:8px;cursor:pointer}
-.pair:active{background:#087b68}
 .small{font-size:12px;color:#aaa}
 .hidden{display:none}
+.good{color:#00e5a0}
+.bad{color:#ff5555}
 </style>
 </head>
 <body>
 <div class="container">
-
 <h2>KAVI QUOTEX SIGNAL PRO</h2>
 
 <div class="box" id="login">
@@ -41,22 +41,26 @@ button{font-weight:bold;cursor:pointer}
 <div id="app" class="hidden">
 
 <div class="box">
-<h3>📊 SELECT OTC PAIR</h3>
-<input id="search" placeholder="Search OTC Pair..."
-oninput="showPairs()">
-<div class="pair-list" id="pairList"></div>
-<p>Selected Pair: <b id="selected">USD/INR (OTC)</b></p>
+<h3>🌐 SERVER CONNECTION</h3>
+<p id="serverStatus">Connecting...</p>
+<button class="start" onclick="connectServer()">CONNECT SERVER</button>
+<p class="small">Free public data | No API key required</p>
 </div>
 
 <div class="box">
-<h3>⏱ SELECT TIME FRAME</h3>
+<h3>📊 SELECT PAIR</h3>
+<input id="search" placeholder="Search Pair..." oninput="showPairs()">
+<div class="pair-list" id="pairList"></div>
+<p>Selected: <b id="selected">USD/INR (OTC)</b></p>
+</div>
+
+<div class="box">
+<h3>⏱ TIME FRAME</h3>
 <select id="duration" onchange="resetTimer()">
 <option value="60">1 Minute</option>
 <option value="300">5 Minutes</option>
 </select>
-
 <div id="timer">01:00</div>
-
 <button class="start" onclick="startTimer()">▶ START</button>
 <button class="stop" onclick="stopTimer()">⏸ STOP</button>
 <button class="reset" onclick="resetTimer()">↻ RESET</button>
@@ -66,56 +70,40 @@ oninput="showPairs()">
 <div class="box">
 <h3>📈 TRADING SIGNAL</h3>
 <div id="signal">WAITING</div>
-<p class="small" id="signalInfo">
-Demo display only - not a live Quotex signal.
+<p id="signalInfo" class="small">
+Connect server to analyze supported currency pairs.
 </p>
-<button class="start" onclick="makeSignal()">
-GENERATE DEMO SIGNAL
-</button>
+<button class="start" onclick="getSignal()">GENERATE DATA SIGNAL</button>
+<button class="reset" onclick="makeDemoSignal()">DEMO SIGNAL</button>
 </div>
 
 </div>
 </div>
 
 <script>
-const pairs = [
-"USD/DZD (OTC)",
-"USD/EGP (OTC)",
-"USD/IDR (OTC)",
-"USD/JPY (OTC)",
-"USD/MXN (OTC)",
-"USD/PHP (OTC)",
-"AUD/NZD (OTC)",
-"GBP/USD (OTC)",
-"GBP/NZD (OTC)",
-"USD/ZAR (OTC)",
-"NZD/USD (OTC)",
-"GBP/CHF (OTC)",
-"USD/ARS (OTC)",
-"NZD/JPY (OTC)",
-"EUR/CHF (OTC)",
-"USD/CAD (OTC)",
-"GBP/AUD (OTC)",
-"USD/COP (OTC)",
-"USD/BRL (OTC)",
-"GBP/CAD (OTC)",
-"AUD/CAD (OTC)",
-"AUD/CHF (OTC)",
-"AUD/JPY (OTC)",
-"USD/INR (OTC)",
-"USD/NGN (OTC)",
-"AUD/USD (OTC)",
-"CAD/JPY (OTC)",
-"USD/BDT (OTC)",
-"USD/PKR (OTC)",
-"CHF/JPY (OTC)",
-"EUR/GBP (OTC)",
-"EUR/NZD (OTC)"
+const pairs=[
+"USD/INR (OTC)","EUR/USD (OTC)",
+"GBP/USD (OTC)","USD/JPY (OTC)",
+"AUD/USD (OTC)","USD/CAD (OTC)",
+"NZD/USD (OTC)","EUR/GBP (OTC)",
+"EUR/JPY (OTC)","GBP/JPY (OTC)",
+"AUD/JPY (OTC)","USD/CHF (OTC)",
+"EUR/CHF (OTC)","GBP/CHF (OTC)",
+"AUD/CAD (OTC)","CAD/JPY (OTC)",
+"NZD/JPY (OTC)","EUR/NZD (OTC)",
+"GBP/AUD (OTC)","AUD/NZD (OTC)",
+"USD/ZAR (OTC)","USD/MXN (OTC)",
+"USD/IDR (OTC)","USD/BRL (OTC)",
+"USD/EGP (OTC)","USD/DZD (OTC)",
+"USD/PHP (OTC)","USD/PKR (OTC)",
+"USD/BDT (OTC)","USD/NGN (OTC)",
+"USD/COP (OTC)"
 ];
 
-let selectedPair = "USD/INR (OTC)";
-let interval = null;
-let remaining = 60;
+let selectedPair="USD/INR (OTC)";
+let interval=null;
+let remaining=60;
+let serverConnected=false;
 
 function login(){
  if(document.getElementById("password").value==="karthick92@"){
@@ -123,6 +111,7 @@ function login(){
   document.getElementById("app").classList.remove("hidden");
   showPairs();
   resetTimer();
+  connectServer();
  }else{
   document.getElementById("error").innerText="Wrong Password!";
  }
@@ -132,8 +121,7 @@ function showPairs(){
  const q=document.getElementById("search").value.toLowerCase();
  const list=document.getElementById("pairList");
  list.innerHTML="";
- pairs.filter(p=>p.toLowerCase().includes(q))
- .forEach(p=>{
+ pairs.filter(p=>p.toLowerCase().includes(q)).forEach(p=>{
   const item=document.createElement("div");
   item.className="pair";
   item.textContent="⭐ "+p;
@@ -148,6 +136,87 @@ function selectPair(p){
  document.getElementById("search").value="";
  showPairs();
  document.getElementById("signal").innerText="WAITING";
+ document.getElementById("signalInfo").innerText="Pair selected.";
+}
+
+async function connectServer(){
+ const status=document.getElementById("serverStatus");
+ status.innerText="Connecting to free data server...";
+ try{
+  const r=await fetch("https://api.frankfurter.dev/v1/latest?base=USD&symbols=INR");
+  if(!r.ok)throw Error("Server error");
+  const data=await r.json();
+  if(!data.rates || !data.rates.INR)throw Error("No data");
+  serverConnected=true;
+  status.innerHTML='<span class="good">● SERVER CONNECTED</span>';
+ }catch(e){
+  serverConnected=false;
+  status.innerHTML='<span class="bad">● CONNECTION FAILED - Retry</span>';
+ }
+}
+
+async function getSignal(){
+ const signal=document.getElementById("signal");
+ const info=document.getElementById("signalInfo");
+ signal.innerText="LOADING...";
+ info.innerText="Getting public market data...";
+
+ try{
+  const clean=selectedPair.replace(" (OTC)","");
+  const [base,quote]=clean.split("/");
+  const supported=["USD","EUR","GBP","JPY","AUD","CAD","CHF","NZD","INR","BRL","MXN","ZAR","IDR","PHP","PLN","THB","TRY","CNY","HKD","SGD","SEK","NOK","DKK","HUF","CZK","ILS","ISK","KRW","RON","BGN"];
+
+  if(!supported.includes(base)||!supported.includes(quote))
+   throw Error("Pair not supported by free data server");
+
+  const latestURL=`https://api.frankfurter.dev/v1/latest?base=${base}&symbols=${quote}`;
+  const latestResponse=await fetch(latestURL);
+  if(!latestResponse.ok)throw Error("Latest data unavailable");
+  const latest=await latestResponse.json();
+
+  const oldDate=new Date();
+  oldDate.setDate(oldDate.getDate()-7);
+  const date=oldDate.toISOString().slice(0,10);
+
+  const oldURL=`https://api.frankfurter.dev/v1/${date}?base=${base}&symbols=${quote}`;
+  const oldResponse=await fetch(oldURL);
+  if(!oldResponse.ok)throw Error("Historical data unavailable");
+  const old=await oldResponse.json();
+
+  const currentRate=latest.rates[quote];
+  const oldRate=old.rates[quote];
+
+  if(!currentRate||!oldRate)throw Error("Rate unavailable");
+
+  const change=((currentRate-oldRate)/oldRate)*100;
+  const threshold=0.05;
+
+  if(change>threshold){
+   signal.innerHTML='<span class="good">STRONG BUY 🟢</span>';
+  }else if(change< -threshold){
+   signal.innerHTML='<span class="bad">STRONG SELL 🔴</span>';
+  }else{
+   signal.innerText="WAIT ⚪";
+  }
+
+  info.innerText=
+   `${base}/${quote} | Current: ${currentRate} | 7-day change: ${change.toFixed(3)}% | Data date: ${latest.date} | Daily data, not OTC`;
+
+  serverConnected=true;
+  document.getElementById("serverStatus").innerHTML=
+   '<span class="good">● SERVER CONNECTED</span>';
+
+ }catch(e){
+  signal.innerText="NO DATA";
+  info.innerText=e.message+" | This pair may not be supported.";
+ }
+}
+
+function makeDemoSignal(){
+ const result=Math.random()<0.5?"CALL 🟢":"PUT 🔴";
+ document.getElementById("signal").innerText=result;
+ document.getElementById("signalInfo").innerText=
+ selectedPair+" | Random demo only - not market analysis";
 }
 
 function startTimer(){
@@ -183,13 +252,6 @@ function displayTimer(){
  document.getElementById("timer").innerText=
  String(m).padStart(2,"0")+":"+
  String(s).padStart(2,"0");
-}
-
-function makeSignal(){
- const result=Math.random()<0.5?"CALL 🟢":"PUT 🔴";
- document.getElementById("signal").innerText=result;
- document.getElementById("signalInfo").innerText=
- selectedPair+" | Demo only - no live market analysis";
 }
 </script>
 </body>
