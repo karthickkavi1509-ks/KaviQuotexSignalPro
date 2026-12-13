@@ -1,55 +1,197 @@
 
-<label>SELECT MARKET</label>
-<select id="mode">
-  <option value="live">LIVE FOREX</option>
-  <option value="otc">QUOTEX OTC</option>
-  <option value="demo">DEMO PRACTICE</option>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KAVI QUOTEX SIGNAL PRO</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#07111f;color:white;font-family:Arial}
+.app{max-width:480px;margin:auto;padding:16px}
+h2{text-align:center;color:#38d5ff}
+.card{background:#122238;border:1px solid #29415e;
+border-radius:15px;padding:16px;margin:13px 0}
+label{display:block;margin-top:12px;color:#b8c9dc;font-size:13px}
+select,input,button{width:100%;padding:13px;margin-top:8px;
+border:1px solid #344d69;border-radius:9px;
+background:#0b192b;color:white;font-size:15px}
+button{background:#078bd0;border:0;font-weight:bold}
+.signal{text-align:center;padding:25px}
+.signal h1{font-size:30px}
+.buy{color:#36e5a0}.sell{color:#ff637a}.wait{color:#ffd166}
+.row{display:flex;justify-content:space-between;margin:12px 0}
+.small{font-size:12px;color:#9eb2ca;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="app">
+<h2>KAVI QUOTEX SIGNAL PRO</h2>
+
+<div class="card">
+<label>MARKET MODE</label>
+<select id="mode" onchange="loadPairs()">
+<option value="live">LIVE FOREX</option>
+<option value="otc">QUOTEX OTC</option>
+<option value="demo">DEMO PRACTICE</option>
 </select>
 
 <label>SEARCH PAIR</label>
-<input id="pairSearch" placeholder="Search OTC pair..." oninput="filterPairs()">
+<input id="search" placeholder="Search pair..." oninput="loadPairs()">
 
 <label>SELECT PAIR</label>
 <select id="pair"></select>
 
+<label>TIMEFRAME</label>
+<select id="interval">
+<option value="1min">1 MINUTE</option>
+<option value="5min">5 MINUTES</option>
+</select>
+
+<button onclick="getSignal()">GET SIGNAL</button>
+<p id="status" class="small">Waiting for connection</p>
+</div>
+
+<div class="card signal">
+<div class="small">CURRENT SIGNAL</div>
+<h1 id="signal" class="wait">WAIT</h1>
+<p id="reason" class="small">Select a pair and get signal.</p>
+</div>
+
+<div class="card">
+<div class="row"><span>PAIR</span><b id="showPair">EUR/USD</b></div>
+<div class="row"><span>MODE</span><b id="showMode">LIVE</b></div>
+<div class="row"><span>PRICE</span><b id="price">—</b></div>
+<div class="row"><span>RSI</span><b id="rsi">—</b></div>
+<div class="row"><span>EMA 9 / 21</span><b id="ema">—</b></div>
+<div class="row"><span>TIMER</span><b id="timer">60</b></div>
+</div>
+
+<div class="card">
+<b>SERVER SETTINGS</b>
+<input id="server" placeholder="Cloudflare Worker URL">
+<button onclick="connectServer()">CONNECT SERVER</button>
+</div>
+
+<div class="card">
+<b>OTC DATA STATUS</b>
+<p class="small" style="color:#ffd166">
+30 OTC pair names are available in the list.
+Actual Quotex OTC prices are not connected.
+Signals remain disabled until a genuine authorized feed is available.
+</p>
+</div>
+<p class="small" style="text-align:center">
+Educational use only. No guaranteed trading results.
+</p>
+</div>
+
 <script>
-const livePairs = [
+const livePairs=[
 "EUR/USD","GBP/USD","USD/JPY","USD/CHF",
 "AUD/USD","USD/CAD","NZD/USD","EUR/JPY",
 "GBP/JPY","EUR/GBP","AUD/JPY","EUR/AUD"
 ];
 
-const otcPairs = [
+const otcPairs=[
 "EUR/USD OTC","GBP/USD OTC","USD/JPY OTC",
-"AUD/USD OTC","USD/CHF OTC","EUR/JPY OTC",
-"GBP/JPY OTC","USD/CAD OTC","NZD/USD OTC",
+"AUD/USD OTC","USD/CHF OTC","USD/CAD OTC",
+"NZD/USD OTC","EUR/JPY OTC","GBP/JPY OTC",
 "EUR/GBP OTC","AUD/JPY OTC","EUR/AUD OTC",
 "GBP/AUD OTC","GBP/CHF OTC","EUR/CHF OTC",
 "CAD/JPY OTC","CHF/JPY OTC","NZD/JPY OTC",
 "AUD/CAD OTC","AUD/CHF OTC","EUR/CAD OTC",
 "GBP/CAD OTC","CAD/CHF OTC","NZD/CAD OTC",
 "NZD/CHF OTC","AUD/NZD OTC","EUR/NZD OTC",
-"GBP/NZD OTC","USD/BRL OTC","USD/INR OTC"
+"GBP/NZD OTC","USD/INR OTC","USD/BRL OTC"
 ];
 
-function filterPairs(){
+function loadPairs(){
  const mode=document.getElementById("mode").value;
- const search=document.getElementById("pairSearch").value.toUpperCase();
- const pairs=mode==="otc"?otcPairs:livePairs;
+ const search=document.getElementById("search").value.toUpperCase();
+ const list=mode==="otc"?otcPairs:livePairs;
  const select=document.getElementById("pair");
  select.innerHTML="";
- pairs.filter(p=>p.includes(search)).forEach(p=>{
-   const option=document.createElement("option");
-   option.value=p;
-   option.textContent=p;
-   select.appendChild(option);
+ list.filter(p=>p.includes(search)).forEach(p=>{
+  const option=document.createElement("option");
+  option.value=p;
+  option.textContent=p;
+  select.appendChild(option);
  });
 }
 
-document.getElementById("mode").addEventListener("change",()=>{
- document.getElementById("pairSearch").value="";
- filterPairs();
-});
+let timerId;
+function startTimer(){
+ clearInterval(timerId);
+ let sec=document.getElementById("interval").value==="1min"?60:300;
+ document.getElementById("timer").textContent=sec;
+ timerId=setInterval(()=>{
+  sec--;
+  if(sec<0)sec=document.getElementById("interval").value==="1min"?60:300;
+  document.getElementById("timer").textContent=sec;
+ },1000);
+}
 
-filterPairs();
+async function connectServer(){
+ const base=document.getElementById("server").value.trim().replace(/\/+$/,"");
+ if(!base){document.getElementById("status").textContent="Enter server URL";return;}
+ try{
+  const r=await fetch(base+"/health");
+  const d=await r.json();
+  if(!r.ok||!d.ok)throw Error("Server unavailable");
+  document.getElementById("status").textContent="SERVER CONNECTED";
+ }catch(e){
+  document.getElementById("status").textContent=e.message;
+ }
+}
+
+async function getSignal(){
+ const mode=document.getElementById("mode").value;
+ const pair=document.getElementById("pair").value;
+ const interval=document.getElementById("interval").value;
+ document.getElementById("showPair").textContent=pair;
+ document.getElementById("showMode").textContent=mode.toUpperCase();
+ startTimer();
+
+ const signal=document.getElementById("signal");
+ const reason=document.getElementById("reason");
+
+ if(mode==="otc"){
+  signal.textContent="UNAVAILABLE";
+  signal.className="wait";
+  reason.textContent="Genuine Quotex OTC feed is not connected.";
+  return;
+ }
+
+ if(mode==="demo"){
+  signal.textContent="DEMO ONLY";
+  signal.className="wait";
+  reason.textContent="Practice mode placeholder. No live market signal.";
+  return;
+ }
+
+ const base=document.getElementById("server").value.trim().replace(/\/+$/,"");
+ if(!base){reason.textContent="Connect LIVE server first.";return;}
+
+ try{
+  const url=base+"/signal?symbol="+encodeURIComponent(pair)+"&interval="+interval;
+  const response=await fetch(url);
+  const data=await response.json();
+  if(!response.ok)throw Error(data.error||"Signal unavailable");
+
+  signal.textContent=data.signal;
+  signal.className=data.signal==="STRONG BUY"?"buy":
+  data.signal==="STRONG SELL"?"sell":"wait";
+  reason.textContent=data.reason;
+  document.getElementById("price").textContent=data.close;
+  document.getElementById("rsi").textContent=data.rsi;
+  document.getElementById("ema").textContent=data.ema9+" / "+data.ema21;
+  document.getElementById("status").textContent="Source: "+data.source;
+ }catch(e){
+  reason.textContent=e.message;
+ }
+}
+loadPairs();
 </script>
+</body>
+</html>
