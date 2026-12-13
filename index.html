@@ -7,186 +7,128 @@
 <title>KAVI QUOTEX SIGNAL PRO</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#07111f;color:white;font-family:Arial}
-.app{max-width:480px;margin:auto;padding:16px}
-h2{text-align:center;color:#38d5ff}
-.card{background:#122238;border:1px solid #29415e;border-radius:15px;padding:16px;margin:13px 0}
-label{display:block;color:#b8c9dc;margin:12px 0 6px}
-input,select,button{width:100%;padding:13px;border-radius:9px;border:1px solid #38516e;background:#091727;color:white;font-size:15px}
-button{background:#087fae;border:0;font-weight:bold;margin-top:12px}
-button:active{opacity:.7}
-.signal{text-align:center;font-size:27px;font-weight:bold;padding:22px;color:#ffcc45}
-.buy{color:#35e58a}.sell{color:#ff6565}.wait{color:#ffcc45}
-.small{font-size:12px;color:#a9bbcf;text-align:center}
-.status{color:#ffcc45;text-align:center;font-size:13px}
-.row{display:flex;gap:10px}
-.row>*{flex:1}
+body{margin:0;background:#080f1c;color:white;font-family:Arial}
+.container{max-width:450px;margin:auto;padding:16px}
+h2{text-align:center;color:#00e5ff}
+.card{background:#142238;padding:16px;border-radius:14px;margin:12px 0}
+input,select,button{width:100%;padding:13px;margin:7px 0;border:0;border-radius:8px;font-size:15px}
+input,select{background:#263850;color:white}
+button{background:#00c8ff;color:#00111c;font-weight:bold}
+.signal{text-align:center;font-size:28px;font-weight:bold;padding:20px}
+.buy{color:#00ff91}
+.sell{color:#ff526b}
+.wait{color:#ffc44d}
+.small{text-align:center;color:#9db2ca;font-size:12px}
+.hidden{display:none}
 </style>
 </head>
 <body>
-<div class="app">
+<div class="container">
+
 <h2>⚡ KAVI QUOTEX SIGNAL PRO</h2>
-<div class="card">
-<div class="status" id="status">● READY TO CONNECT</div>
-<label>API KEY (Twelve Data)</label>
-<input id="api" type="password" placeholder="Enter your API key">
-<button onclick="saveKey()">SAVE API KEY</button>
-<p class="small">API key is saved in this browser only. Do not share this HTML publicly with your key.</p>
+
+<div class="card" id="login">
+<h3>🔐 LOGIN</h3>
+<input type="password" id="pass" placeholder="Enter Password">
+<button onclick="login()">LOGIN</button>
+<p class="small">KAVI SIGNAL PRO</p>
 </div>
 
+<div id="app" class="hidden">
+
 <div class="card">
-<label>Select Pair</label>
+<h3>⚙️ SIGNAL SETTINGS</h3>
+<label>Select OTC Pair</label>
 <select id="pair">
-<option>EUR/USD</option><option>GBP/USD</option>
-<option>USD/JPY</option><option>USD/CHF</option>
-<option>AUD/USD</option><option>USD/CAD</option>
-<option>NZD/USD</option><option>EUR/GBP</option>
-<option>EUR/JPY</option><option>GBP/JPY</option>
-<option>AUD/JPY</option><option>EUR/CHF</option>
-<option>GBP/CHF</option><option>CAD/JPY</option>
-<option>CHF/JPY</option><option>AUD/CAD</option>
-<option>EUR/AUD</option><option>GBP/AUD</option>
-<option>NZD/JPY</option><option>EUR/CAD</option>
+<option>EUR/USD OTC</option>
+<option>GBP/USD OTC</option>
+<option>USD/JPY OTC</option>
+<option>AUD/USD OTC</option>
+<option>EUR/GBP OTC</option>
+<option>USD/CHF OTC</option>
+<option>NZD/USD OTC</option>
+<option>GBP/JPY OTC</option>
+<option>EUR/JPY OTC</option>
+<option>USD/CAD OTC</option>
+<option>EUR/AUD OTC</option>
+<option>GBP/AUD OTC</option>
+<option>AUD/JPY OTC</option>
+<option>CAD/JPY OTC</option>
+<option>CHF/JPY OTC</option>
 </select>
-<label>Market</label>
-<select id="market">
-<option value="LIVE">LIVE FOREX</option>
-<option value="OTC">QUOTEX OTC (not connected)</option>
+
+<label>Expiry Time</label>
+<select id="expiry">
+<option>5 Seconds</option>
+<option>15 Seconds</option>
+<option>30 Seconds</option>
+<option>1 Minute</option>
 </select>
-<div class="row">
-<div>
-<label>Timeframe</label>
-<select id="interval">
-<option value="1min">1 Minute</option>
-<option value="5min">5 Minutes</option>
-</select>
-</div>
-<div>
-<label>Auto refresh</label>
-<select id="refresh">
-<option value="30">30 Seconds</option>
-<option value="60">60 Seconds</option>
-<option value="0">OFF</option>
-</select>
-</div>
-</div>
-<button onclick="getSignal()">GET LIVE SIGNAL</button>
-<div class="signal wait" id="signal">WAITING</div>
-<div class="small" id="detail">Select pair and get signal</div>
 </div>
 
 <div class="card">
-<h3>⏱ SIGNAL TIMER</h3>
-<div class="signal" id="timer">00:00</div>
-<button onclick="startTimer()">START TIMER</button>
+<h3>📡 API SETTINGS</h3>
+<input id="api" placeholder="Enter API URL">
+<button onclick="saveAPI()">SAVE API</button>
+<p class="small" id="apiStatus">API Not Connected</p>
 </div>
+
 <div class="card">
-<h3>📡 SIGNAL INFORMATION</h3>
-<p id="info" class="small">Connect a valid API key to retrieve market candles.</p>
-<p class="small">Signals are technical estimates, not guaranteed trading results.</p>
+<h3>📊 LIVE SIGNAL PANEL</h3>
+<div class="small" id="clock">00:00:00</div>
+<div class="signal wait" id="signal">WAIT</div>
+<p class="small" id="details">Press Generate Signal</p>
+<button onclick="generate()">GENERATE SIGNAL</button>
+<button onclick="startAuto()">START AUTO SIGNAL</button>
+<button onclick="stopAuto()">STOP AUTO SIGNAL</button>
+</div>
+
+<div class="card">
+<h3>📋 SIGNAL HISTORY</h3>
+<div id="history" class="small">No signals yet</div>
+</div>
+
+<p class="small">KAVI QUOTEX SIGNAL PRO<br>Educational demo only. Not guaranteed trading signals.</p>
 </div>
 </div>
 
 <script>
-let countdown=null, auto=null, seconds=0;
+let auto=null;
 
-function saveKey(){
- const key=document.getElementById("api").value.trim();
- if(!key){alert("Enter API key");return}
- localStorage.setItem("kavi_api",key);
- document.getElementById("status").innerText="● API KEY SAVED";
+function login(){
+if(document.getElementById("pass").value==="karthick92@"){
+document.getElementById("login").classList.add("hidden");
+document.getElementById("app").classList.remove("hidden");
+}else alert("Wrong Password");
 }
-window.onload=()=>{
- const k=localStorage.getItem("kavi_api");
- if(k) document.getElementById("api").value=k;
-};
 
-function ema(data,period){
- let k=2/(period+1),v=data[0];
- for(let i=1;i<data.length;i++)v=data[i]*k+v*(1-k);
- return v;
+function saveAPI(){
+let url=document.getElementById("api").value.trim();
+if(!url)return alert("Enter API URL");
+localStorage.setItem("kavi_api",url);
+document.getElementById("apiStatus").innerText="API URL Saved - Connection Not Verified";
 }
-function rsi(values,period=14){
- let gains=0,losses=0;
- for(let i=values.length-period;i<values.length;i++){
-  let d=values[i]-values[i-1];
-  if(d>0)gains+=d;else losses-=d;
- }
- if(losses===0)return 100;
- return 100-(100/(1+gains/losses));
+
+function generate(){
+let choices=["STRONG BUY","STRONG SELL","WAIT"];
+let result=choices[Math.floor(Math.random()*3)];
+let el=document.getElementById("signal");
+el.innerText=result;
+el.className="signal "+(result==="STRONG BUY"?"buy":result==="STRONG SELL"?"sell":"wait");
+let pair=document.getElementById("pair").value;
+let expiry=document.getElementById("expiry").value;
+let time=new Date().toLocaleTimeString();
+document.getElementById("details").innerText=pair+" | "+expiry+" | "+time;
+let h=document.getElementById("history");
+if(h.innerText==="No signals yet")h.innerText="";
+h.innerHTML="<p>"+time+" | "+pair+" | "+result+"</p>"+h.innerHTML;
 }
-async function getSignal(){
- const key=localStorage.getItem("kavi_api");
- const market=document.getElementById("market").value;
- const pair=document.getElementById("pair").value;
- const interval=document.getElementById("interval").value;
- const out=document.getElementById("signal");
- const status=document.getElementById("status");
- if(market==="OTC"){
-  out.innerText="OTC DATA UNAVAILABLE";
-  out.className="signal wait";
-  document.getElementById("detail").innerText="No verified Quotex OTC feed connected.";
-  status.innerText="● OTC NOT CONNECTED";
-  return;
- }
- if(!key){alert("First enter and save your Twelve Data API key");return}
- out.innerText="LOADING...";
- out.className="signal wait";
- status.innerText="● FETCHING LIVE CANDLES";
- try{
-  const url="https://api.twelvedata.com/time_series?symbol="+
-  encodeURIComponent(pair)+"&interval="+interval+
-  "&outputsize=80&apikey="+encodeURIComponent(key);
-  const response=await fetch(url);
-  const json=await response.json();
-  if(!json.values)throw new Error(json.message||"No candle data returned");
-  const candles=json.values.slice().reverse();
-  const closes=candles.map(c=>Number(c.close));
-  if(closes.length<30)throw new Error("Not enough candles");
-  const fast=ema(closes.slice(-40),9);
-  const slow=ema(closes.slice(-40),21);
-  const strength=rsi(closes,14);
-  let result="WAIT",cls="wait";
-  if(fast>slow && strength>55 && strength<75){
-   result="STRONG BUY";cls="buy";
-  }else if(fast<slow && strength<45 && strength>25){
-   result="STRONG SELL";cls="sell";
-  }
-  out.innerText=result;
-  out.className="signal "+cls;
-  document.getElementById("detail").innerText=
-   pair+" | "+interval+" | RSI: "+strength.toFixed(1);
-  document.getElementById("info").innerText=
-   "EMA 9: "+fast.toFixed(5)+" | EMA 21: "+slow.toFixed(5)+
-   " | Latest candle: "+candles[candles.length-1].datetime;
-  status.innerText="● LIVE DATA RECEIVED";
- }catch(e){
-  out.innerText="DATA ERROR";
-  out.className="signal wait";
-  status.innerText="● CONNECTION ERROR";
-  document.getElementById("detail").innerText=e.message;
- }
+
+function startAuto(){
+if(auto)return;
+generate();
+auto=setInterval(generate,15000);
 }
-function startTimer(){
- if(countdown)clearInterval(countdown);
- seconds=60;
- updateTimer();
- countdown=setInterval(()=>{
-  seconds--;
-  if(seconds<=0){seconds=60}
-  updateTimer();
- },1000);
-}
-function updateTimer(){
- document.getElementById("timer").innerText=
- String(Math.floor(seconds/60)).padStart(2,"0")+":"+
- String(seconds%60).padStart(2,"0");
-}
-document.getElementById("refresh").addEventListener("change",e=>{
- if(auto)clearInterval(auto);
- let n=Number(e.target.value);
- if(n>0)auto=setInterval(getSignal,n*1000);
-});
-</script>
-</body>
-</html>
+
+function stopAuto(){
+clearInterval
