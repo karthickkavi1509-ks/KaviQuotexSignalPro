@@ -3,450 +3,193 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#071426">
-<link rel="manifest" href="manifest.webmanifest">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>KAVI QUOTEX SIGNAL PRO</title>
 <style>
-:root{
-  --bg:#071426;--panel:#10233d;--panel2:#0b1b30;
-  --gold:#f5c451;--text:#f4f7fb;--muted:#9eb0c7;
-  --green:#20d69a;--red:#ff5c70;--yellow:#ffd166;
-}
 *{box-sizing:border-box}
-body{margin:0;padding:18px;background:linear-gradient(145deg,#071426,#0b1c33);color:var(--text);font-family:Arial,sans-serif}
-.app{max-width:520px;margin:auto}
-header{text-align:center;margin:8px 0 20px}
-h1{font-size:24px;color:var(--gold);margin:8px 0}
-.sub{font-size:12px;color:var(--muted)}
-.card{background:var(--panel);border:1px solid #213b5c;border-radius:16px;padding:16px;margin-bottom:14px}
-label{display:block;font-size:12px;color:var(--muted);margin:10px 0 6px}
-select,input,button{width:100%;padding:13px;border-radius:10px;border:1px solid #34506f;background:var(--panel2);color:white;font-size:15px}
-button{background:var(--gold);color:#111;font-weight:bold;border:0;margin-top:12px}
-button.secondary{background:#263d59;color:white}
-button:disabled{opacity:.55}
-.signal{text-align:center;padding:22px 10px}
-.signal-name{font-size:30px;font-weight:900;overflow-wrap:anywhere}
-.strong-buy,.buy{color:var(--green)}
-.strong-sell,.sell{color:var(--red)}
-.wait{color:var(--yellow)}
-.timer{font-size:38px;font-weight:bold;color:var(--gold);margin-top:12px}
-.muted{color:var(--muted);font-size:12px}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.stat{background:var(--panel2);padding:12px;border-radius:10px}
-.stat small{display:block;color:var(--muted);margin-bottom:6px}
-.stat b{font-size:16px}
-.status{font-size:13px;margin-top:12px;text-align:center;color:var(--muted)}
-.history-item{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #29415e;padding:10px 2px;font-size:13px}
-.history-item:last-child{border:0}
-.key-locked{border:1px solid var(--green);border-radius:10px;padding:12px;color:var(--green);font-size:13px;text-align:center}
-.hidden{display:none!important}
-footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
+body{margin:0;background:#080f1c;color:white;font-family:Arial}
+.container{max-width:450px;margin:auto;padding:16px}
+h2{text-align:center;color:#00e5a0}
+.box{background:#14243a;padding:17px;border-radius:14px;margin:15px 0}
+input,select,button{width:100%;padding:13px;margin:7px 0;border:0;border-radius:8px;font-size:16px}
+input,select{background:#263951;color:white}
+button{font-weight:bold;cursor:pointer}
+.start{background:#00c878;color:white}
+.stop{background:#ef4444;color:white}
+.reset{background:#ffaa00;color:black}
+#timer{text-align:center;font-size:48px;color:#00e5a0;margin:15px}
+#signal{text-align:center;font-size:30px;font-weight:bold}
+.pair-list{max-height:300px;overflow:auto}
+.pair{background:#20334b;padding:13px;margin:6px 0;border-radius:8px;cursor:pointer}
+.pair:active{background:#087b68}
+.small{font-size:12px;color:#aaa}
+.hidden{display:none}
 </style>
 </head>
 <body>
+<div class="container">
 
-<div id="loginScreen" style="position:fixed;inset:0;z-index:99999;background:#071426;display:flex;align-items:center;justify-content:center;padding:20px">
-  <div style="width:100%;max-width:360px;background:#10233d;border:1px solid #34506f;border-radius:16px;padding:24px;text-align:center">
-    <h2 style="color:#f5c451;margin-top:0">KAVI QUOTEX SIGNAL PRO</h2>
-    <p style="color:#9eb0c7;font-size:13px">Enter password to continue</p>
-    <input id="loginPassword" type="password" placeholder="Enter password" autocomplete="current-password" style="width:100%;padding:13px;border-radius:10px;border:1px solid #34506f;background:#0b1b30;color:white;font-size:16px">
-    <button id="loginButton" type="button" style="width:100%;padding:13px;border:0;border-radius:10px;background:#f5c451;color:#111;font-weight:bold;margin-top:12px">LOGIN</button>
-    <div id="loginError" style="color:#ff5c70;font-size:13px;margin-top:10px;min-height:18px"></div>
-  </div>
+<h2>KAVI QUOTEX SIGNAL PRO</h2>
+
+<div class="box" id="login">
+<h3>🔐 LOGIN</h3>
+<input type="password" id="password" placeholder="Enter Password">
+<button class="start" onclick="login()">LOGIN</button>
+<p id="error"></p>
 </div>
 
-<div class="app">
-<header>
-  <h1>KAVI QUOTEX SIGNAL PRO</h1>
-  <div class="sub">SMART FOREX SIGNAL ANALYSIS</div>
-</header>
+<div id="app" class="hidden">
 
-<div class="card">
-  <label>Currency Pair</label>
-  <select id="pair"></select>
-  <label>Market Mode</label>
-  <select id="mode">
-    <option value="live">Live Market (API)</option>
-    <option value="demo">Demo</option>
-  </select>
-  <label>Market Type</label>
-  <select id="market">
-    <option value="normal">Normal Forex</option>
-    <option value="otc">OTC</option>
-  </select>
-  <label>Signal Timeframe</label>
-  <select id="timeframe">
-    <option value="1min">1 Minute</option>
-    <option value="5min">5 Minutes</option>
-  </select>
+<div class="box">
+<h3>📊 SELECT OTC PAIR</h3>
+<input id="search" placeholder="Search OTC Pair..."
+oninput="showPairs()">
+<div class="pair-list" id="pairList"></div>
+<p>Selected Pair: <b id="selected">USD/INR (OTC)</b></p>
 </div>
 
-<div class="card signal">
-  <div class="muted">CURRENT SIGNAL</div>
-  <div id="signal" class="signal-name wait">WAIT</div>
-  <div id="signalInfo" class="muted">Waiting for market data</div>
-  <div class="timer" id="timer">01:00</div>
-  <div class="muted">NEXT ANALYSIS</div>
-  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px">
-    <button id="timerStart" type="button">START</button>
-    <button id="timerStop" type="button" class="secondary">STOP</button>
-    <button id="timerReset" type="button" class="secondary">RESET</button>
-  </div>
+<div class="box">
+<h3>⏱ SELECT TIME FRAME</h3>
+<select id="duration" onchange="resetTimer()">
+<option value="60">1 Minute</option>
+<option value="300">5 Minutes</option>
+</select>
+
+<div id="timer">01:00</div>
+
+<button class="start" onclick="startTimer()">▶ START</button>
+<button class="stop" onclick="stopTimer()">⏸ STOP</button>
+<button class="reset" onclick="resetTimer()">↻ RESET</button>
+<p id="status">Timer Ready</p>
 </div>
 
-<div class="card">
-  <div class="stats">
-    <div class="stat"><small>Signal Strength</small><b id="strength">0%</b></div>
-    <div class="stat"><small>Confirmation</small><b id="confirmation">Waiting</b></div>
-    <div class="stat"><small>RSI (14)</small><b id="rsi">--</b></div>
-    <div class="stat"><small>Trend</small><b id="trend">--</b></div>
-  </div>
-  <div class="status" id="status">Ready</div>
-  <button id="analyze">ANALYZE NOW</button>
+<div class="box">
+<h3>📈 TRADING SIGNAL</h3>
+<div id="signal">WAITING</div>
+<p class="small" id="signalInfo">
+Demo display only - not a live Quotex signal.
+</p>
+<button class="start" onclick="makeSignal()">
+GENERATE DEMO SIGNAL
+</button>
 </div>
 
-<div class="card">
-  <h3>API KEY SETTINGS</h3>
-  <div id="keyLocked" class="key-locked hidden">API KEY SAVED — LOCKED</div>
-  <input id="apikey" type="password" placeholder="Enter Twelve Data API Key">
-  <button id="saveKey">SAVE KEY ON THIS DEVICE</button>
-  <button id="unlockKey" class="secondary hidden">UNLOCK TO CHANGE KEY</button>
-  <div class="muted" style="margin-top:10px">Your key is stored in this browser on this device.</div>
 </div>
-
-<div class="card">
-  <h3>Signal History</h3>
-  <div id="history" class="muted">No signals yet</div>
-  <button id="clear" class="secondary">CLEAR HISTORY</button>
-</div>
-
-<footer>
-  Educational indicator tool only. Not connected to Quotex.
-  Signals are estimates, not guaranteed trading results.
-</footer>
 </div>
 
 <script>
-"use strict";
-
-const pairs=[
-"EUR/USD","GBP/USD","USD/JPY","USD/CHF","AUD/USD",
-"USD/CAD","NZD/USD","EUR/GBP","EUR/JPY","GBP/JPY",
-"AUD/JPY","EUR/CHF","EUR/AUD","GBP/CHF","AUD/CAD",
-"AUD/NZD","CAD/JPY","CHF/JPY","NZD/JPY","GBP/AUD",
-"EUR/CAD","GBP/CAD","NZD/CAD","CAD/CHF","NZD/CHF"
+const pairs = [
+"USD/DZD (OTC)",
+"USD/EGP (OTC)",
+"USD/IDR (OTC)",
+"USD/JPY (OTC)",
+"USD/MXN (OTC)",
+"USD/PHP (OTC)",
+"AUD/NZD (OTC)",
+"GBP/USD (OTC)",
+"GBP/NZD (OTC)",
+"USD/ZAR (OTC)",
+"NZD/USD (OTC)",
+"GBP/CHF (OTC)",
+"USD/ARS (OTC)",
+"NZD/JPY (OTC)",
+"EUR/CHF (OTC)",
+"USD/CAD (OTC)",
+"GBP/AUD (OTC)",
+"USD/COP (OTC)",
+"USD/BRL (OTC)",
+"GBP/CAD (OTC)",
+"AUD/CAD (OTC)",
+"AUD/CHF (OTC)",
+"AUD/JPY (OTC)",
+"USD/INR (OTC)",
+"USD/NGN (OTC)",
+"AUD/USD (OTC)",
+"CAD/JPY (OTC)",
+"USD/BDT (OTC)",
+"USD/PKR (OTC)",
+"CHF/JPY (OTC)",
+"EUR/GBP (OTC)",
+"EUR/NZD (OTC)"
 ];
 
-const $=id=>document.getElementById(id);
+let selectedPair = "USD/INR (OTC)";
+let interval = null;
+let remaining = 60;
 
-pairs.forEach(pair=>{
-  const option=document.createElement("option");
-  option.value=pair;
-  option.textContent=pair;
-  $("pair").appendChild(option);
-});
-$("pair").value="EUR/USD";
-
-let remaining=60;
-let timerInterval=null;
-let busy=false;
-
-function setStatus(message){
-  $("status").textContent=message;
+function login(){
+ if(document.getElementById("password").value==="karthick92@"){
+  document.getElementById("login").classList.add("hidden");
+  document.getElementById("app").classList.remove("hidden");
+  showPairs();
+  resetTimer();
+ }else{
+  document.getElementById("error").innerText="Wrong Password!";
+ }
 }
 
-function setKeyState(locked){
-  $("apikey").disabled=locked;
-  $("apikey").value="";
-  $("apikey").placeholder=locked?"API KEY SAVED — LOCKED":"Enter Twelve Data API Key";
-  $("keyLocked").classList.toggle("hidden",!locked);
-  $("saveKey").classList.toggle("hidden",locked);
-  $("unlockKey").classList.toggle("hidden",!locked);
+function showPairs(){
+ const q=document.getElementById("search").value.toLowerCase();
+ const list=document.getElementById("pairList");
+ list.innerHTML="";
+ pairs.filter(p=>p.toLowerCase().includes(q))
+ .forEach(p=>{
+  const item=document.createElement("div");
+  item.className="pair";
+  item.textContent="⭐ "+p;
+  item.onclick=()=>selectPair(p);
+  list.appendChild(item);
+ });
 }
 
-function refreshKeyState(){
-  setKeyState(!!localStorage.getItem("kavi_api_key"));
-}
-
-function ema(values,period){
-  if(values.length<period)return NaN;
-  const k=2/(period+1);
-  let result=values[0];
-  for(let i=1;i<values.length;i++){
-    result=values[i]*k+result*(1-k);
-  }
-  return result;
-}
-
-function rsi(values,period=14){
-  if(values.length<period+1)return NaN;
-  let gains=0,losses=0;
-  for(let i=values.length-period;i<values.length;i++){
-    const change=values[i]-values[i-1];
-    if(change>0)gains+=change;
-    else losses-=change;
-  }
-  if(losses===0)return 100;
-  const rs=(gains/period)/(losses/period);
-  return 100-(100/(1+rs));
-}
-
-function macd(values){
-  if(values.length<26)return NaN;
-  const fast=ema(values.slice(-35),12);
-  const slow=ema(values.slice(-35),26);
-  return fast-slow;
-}
-
-function addHistory(signal,pair,strength){
-  let history=JSON.parse(localStorage.getItem("kavi_history")||"[]");
-  history.unshift({signal,pair,strength,time:new Date().toLocaleString()});
-  history=history.slice(0,30);
-  localStorage.setItem("kavi_history",JSON.stringify(history));
-  showHistory();
-}
-
-function showHistory(){
-  const history=JSON.parse(localStorage.getItem("kavi_history")||"[]");
-  if(!history.length){
-    $("history").textContent="No signals yet";
-    return;
-  }
-  $("history").innerHTML="";
-  history.forEach(item=>{
-    const row=document.createElement("div");
-    row.className="history-item";
-    const left=document.createElement("span");
-    left.textContent=item.pair+" · "+item.time;
-    const right=document.createElement("b");
-    right.textContent=item.signal+" ("+item.strength+"%)";
-    right.className=item.signal.toLowerCase().replace(" ","-");
-    row.append(left,right);
-    $("history").appendChild(row);
-  });
-}
-
-function renderWait(message){
-  $("signal").textContent="WAIT";
-  $("signal").className="signal-name wait";
-  $("signalInfo").textContent=message;
-  $("strength").textContent="0%";
-  $("confirmation").textContent="Not confirmed";
-  $("rsi").textContent="--";
-  $("trend").textContent="--";
-}
-
-function renderSignal(data){
-  if(!Array.isArray(data)||data.length<30){
-    renderWait("Not enough candle data");
-    return;
-  }
-
-  const candles=data.map(x=>({open:Number(x.open),close:Number(x.close)}));
-  const closes=candles.map(x=>x.close);
-  const last=candles[candles.length-1];
-  const e9=ema(closes.slice(-30),9);
-  const e21=ema(closes.slice(-40),21);
-  const rv=rsi(closes,14);
-  const mv=macd(closes);
-  const bullishCandle=last.close>last.open;
-  const bearishCandle=last.close<last.open;
-  const bullish=e9>e21 && mv>0 && rv>50 && bullishCandle;
-  const bearish=e9<e21 && mv<0 && rv<50 && bearishCandle;
-
-  let signal="WAIT";
-  let strength=0;
-
-  if(bullish){
-    signal=rv>=60?"STRONG BUY":"BUY";
-    strength=Math.round(Math.min(95,65+(rv-50)*0.6));
-  }else if(bearish){
-    signal=rv<=40?"STRONG SELL":"SELL";
-    strength=Math.round(Math.min(95,65+(50-rv)*0.6));
-  }
-
-  const className=signal.toLowerCase().replace(" ","-");
-  $("signal").textContent=signal;
-  $("signal").className="signal-name "+className;
-  $("signalInfo").textContent=signal==="WAIT"?"Indicators are not aligned":"Indicator conditions are aligned";
-  $("strength").textContent=strength+"%";
-  $("confirmation").textContent=signal==="WAIT"?"Not confirmed":"Indicator aligned";
-  $("rsi").textContent=rv.toFixed(1);
-  $("trend").textContent=e9>e21?"BULLISH":"BEARISH";
-
-  if(signal!=="WAIT")addHistory(signal,$("pair").value,strength);
-}
-
-async function analyze(){
-  if(busy)return;
-  busy=true;
-  $("analyze").disabled=true;
-  setStatus("Analyzing market...");
-
-  try{
-    const mode=$("mode").value;
-    const market=$("market").value;
-    const pair=$("pair").value;
-    const interval=$("timeframe").value;
-
-    if(mode==="demo"){
-      renderWait("Demo mode has no verified live market feed");
-      setStatus("Demo mode — no live confirmation");
-      return;
-    }
-
-    if(market==="otc"){
-      renderWait("Public forex API does not provide verified Quotex OTC candles");
-      setStatus("OTC data unavailable");
-      return;
-    }
-
-    const key=localStorage.getItem("kavi_api_key");
-    if(!key){
-      renderWait("Please save your API key first");
-      setStatus("API key required");
-      return;
-    }
-
-    const url="https://api.twelvedata.com/time_series?symbol="
-      +encodeURIComponent(pair)
-      +"&interval="+encodeURIComponent(interval)
-      +"&outputsize=80&apikey="+encodeURIComponent(key);
-
-    const response=await fetch(url);
-    const result=await response.json();
-
-    if(!response.ok||result.status==="error"||!result.values){
-      const message=result.message||result.code||"API data unavailable";
-      renderWait(message);
-      setStatus("API error: "+message);
-      return;
-    }
-
-    const candles=result.values.slice().reverse();
-    renderSignal(candles);
-    setStatus("Market data updated · "+new Date().toLocaleTimeString());
-
-  }catch(error){
-    renderWait("Unable to connect to market data");
-    setStatus("Connection error");
-  }finally{
-    busy=false;
-    $("analyze").disabled=false;
-  }
-}
-
-function timerDuration(){
-  return $("timeframe").value==="5min"?300:60;
-}
-
-function renderTimer(){
-  const minutes=Math.floor(remaining/60);
-  const seconds=remaining%60;
-  $("timer").textContent=String(minutes).padStart(2,"0")+":"+String(seconds).padStart(2,"0");
-}
-
-function updateTimer(){
-  if(remaining>0){
-    remaining--;
-    renderTimer();
-  }
-  if(remaining===0){
-    stopTimer();
-    analyze();
-    remaining=timerDuration();
-    renderTimer();
-    startTimer();
-  }
+function selectPair(p){
+ selectedPair=p;
+ document.getElementById("selected").innerText=p;
+ document.getElementById("search").value="";
+ showPairs();
+ document.getElementById("signal").innerText="WAITING";
 }
 
 function startTimer(){
-  if(timerInterval!==null)return;
-  timerInterval=setInterval(updateTimer,1000);
-  setStatus("Timer running");
+ if(interval)return;
+ document.getElementById("status").innerText="Timer Running";
+ interval=setInterval(()=>{
+  if(remaining>0){
+   remaining--;
+   displayTimer();
+  }else{
+   stopTimer();
+   document.getElementById("status").innerText="Timer Completed";
+  }
+ },1000);
 }
 
 function stopTimer(){
-  if(timerInterval!==null){
-    clearInterval(timerInterval);
-    timerInterval=null;
-  }
-  setStatus("Timer stopped");
+ clearInterval(interval);
+ interval=null;
+ document.getElementById("status").innerText="Timer Stopped";
 }
 
 function resetTimer(){
-  stopTimer();
-  remaining=timerDuration();
-  renderTimer();
-  setStatus("Timer reset");
+ stopTimer();
+ remaining=Number(document.getElementById("duration").value);
+ displayTimer();
+ document.getElementById("status").innerText="Timer Ready";
 }
 
-const APP_PASSWORD="karthick92@";
-
-function unlockApp(){
-  if($("loginPassword").value===APP_PASSWORD){
-    $("loginScreen").style.display="none";
-    $("loginError").textContent="";
-    $("loginPassword").value="";
-    analyze();
-  }else{
-    $("loginError").textContent="Incorrect password. Try again.";
-    $("loginPassword").value="";
-    $("loginPassword").focus();
-  }
+function displayTimer(){
+ let m=Math.floor(remaining/60);
+ let s=remaining%60;
+ document.getElementById("timer").innerText=
+ String(m).padStart(2,"0")+":"+
+ String(s).padStart(2,"0");
 }
 
-$("loginButton").addEventListener("click",unlockApp);
-$("loginPassword").addEventListener("keydown",event=>{
-  if(event.key==="Enter")unlockApp();
-});
-
-$("timerStart").addEventListener("click",startTimer);
-$("timerStop").addEventListener("click",stopTimer);
-$("timerReset").addEventListener("click",resetTimer);
-$("analyze").addEventListener("click",analyze);
-
-$("pair").addEventListener("change",analyze);
-$("mode").addEventListener("change",analyze);
-$("market").addEventListener("change",analyze);
-$("timeframe").addEventListener("change",()=>{
-  resetTimer();
-  analyze();
-});
-
-$("saveKey").addEventListener("click",()=>{
-  const key=$("apikey").value.trim();
-  if(!key){
-    setStatus("Enter your API key first");
-    return;
-  }
-  localStorage.setItem("kavi_api_key",key);
-  setKeyState(true);
-  setStatus("API key saved and locked");
-  analyze();
-});
-
-$("unlockKey").addEventListener("click",()=>{
-  setKeyState(false);
-  $("apikey").focus();
-  setStatus("Enter a replacement API key");
-});
-
-$("clear").addEventListener("click",()=>{
-  localStorage.removeItem("kavi_history");
-  showHistory();
-  setStatus("History cleared");
-});
-
-refreshKeyState();
-showHistory();
-remaining=timerDuration();
-renderTimer();
-stopTimer();
-
-if("serviceWorker" in navigator){
-  navigator.serviceWorker.register("./sw.js").catch(()=>{});
+function makeSignal(){
+ const result=Math.random()<0.5?"CALL 🟢":"PUT 🔴";
+ document.getElementById("signal").innerText=result;
+ document.getElementById("signalInfo").innerText=
+ selectedPair+" | Demo only - no live market analysis";
 }
 </script>
 </body>
