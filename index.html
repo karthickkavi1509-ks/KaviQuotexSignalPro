@@ -3,58 +3,147 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d1c">
 <title>KAVI QUOTEX SIGNAL PRO</title>
+<link rel="manifest" href="manifest.webmanifest">
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#080f1c;color:white;font-family:Arial}
-.container{max-width:450px;margin:auto;padding:16px}
-h2{text-align:center;color:#00e5ff}
-.card{background:#142238;padding:16px;border-radius:14px;margin:12px 0}
-input,select,button{width:100%;padding:13px;margin:7px 0;border:0;border-radius:8px;font-size:15px}
-input,select{background:#263850;color:white}
-button{background:#00c8ff;color:#00111c;font-weight:bold}
-.signal{text-align:center;font-size:28px;font-weight:bold;padding:20px}
-.buy{color:#00ff91}
-.sell{color:#ff526b}
-.wait{color:#ffc44d}
-.small{text-align:center;color:#9db2ca;font-size:12px}
-.hidden{display:none}
+body{
+ margin:0;
+ background:#080d1c;
+ color:#fff;
+ font-family:Arial,sans-serif;
+}
+header{
+ background:#111a30;
+ padding:22px 10px;
+ text-align:center;
+ border-bottom:1px solid #263654;
+}
+h1{color:#00e5ff;font-size:22px;margin:0}
+.subtitle{color:#9aaac5;font-size:12px}
+.container{max-width:480px;margin:auto;padding:15px}
+.card{
+ background:#111a30;
+ border:1px solid #263654;
+ border-radius:14px;
+ padding:17px;
+ margin-bottom:15px;
+}
+h2,h3{margin-top:0}
+input,select,button{
+ width:100%;
+ padding:14px;
+ margin-top:10px;
+ border-radius:9px;
+ border:1px solid #344563;
+ background:#080d1c;
+ color:white;
+ font-size:15px;
+}
+button{
+ background:#007cce;
+ border:0;
+ font-weight:bold;
+ cursor:pointer;
+}
+button:active{opacity:.7}
+.hidden{display:none!important}
+.row{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ margin:13px 0;
+ gap:10px;
+}
+.signal{text-align:center;padding:25px 10px}
+.signal h2{font-size:30px;margin:14px 0}
+.buy{color:#00e676}
+.sell{color:#ff5252}
+.wait{color:#ffd740}
+.status{color:#00e5ff}
+#loginMsg{color:#ff5252}
+footer{
+ text-align:center;
+ color:#7888a5;
+ padding:20px;
+ font-size:12px;
+}
 </style>
 </head>
+
 <body>
+
+<header>
+<h1>KAVI QUOTEX SIGNAL PRO</h1>
+<div class="subtitle">PROFESSIONAL OTC SIGNAL PLATFORM</div>
+</header>
+
 <div class="container">
 
-<h2>⚡ KAVI QUOTEX SIGNAL PRO</h2>
-
+<!-- LOGIN -->
 <div class="card" id="login">
-<h3>🔐 LOGIN</h3>
-<input type="password" id="pass" placeholder="Enter Password">
+<h2>LOGIN ACCOUNT</h2>
+<input id="pass" type="password" placeholder="Enter Password">
 <button onclick="login()">LOGIN</button>
-<p class="small">KAVI SIGNAL PRO</p>
+<p id="loginMsg"></p>
 </div>
 
+<!-- MAIN APP -->
 <div id="app" class="hidden">
 
 <div class="card">
-<h3>⚙️ SIGNAL SETTINGS</h3>
-<label>Select OTC Pair</label>
+<div class="row">
+<span>APP STATUS</span>
+<strong class="status">READY</strong>
+</div>
+<div class="row">
+<span>TIME</span>
+<strong id="clock">--:--:--</strong>
+</div>
+</div>
+
+<div class="card">
+<h3>TRADING SETTINGS</h3>
+
+<label>Trading Mode</label>
+<select id="mode">
+<option value="DEMO">DEMO</option>
+<option value="LIVE">LIVE</option>
+</select>
+
+<label>OTC Currency Pair</label>
 <select id="pair">
 <option>EUR/USD OTC</option>
 <option>GBP/USD OTC</option>
 <option>USD/JPY OTC</option>
-<option>AUD/USD OTC</option>
-<option>EUR/GBP OTC</option>
 <option>USD/CHF OTC</option>
-<option>NZD/USD OTC</option>
-<option>GBP/JPY OTC</option>
-<option>EUR/JPY OTC</option>
+<option>AUD/USD OTC</option>
 <option>USD/CAD OTC</option>
+<option>NZD/USD OTC</option>
+<option>EUR/GBP OTC</option>
+<option>EUR/JPY OTC</option>
+<option>GBP/JPY OTC</option>
+<option>AUD/JPY OTC</option>
 <option>EUR/AUD OTC</option>
 <option>GBP/AUD OTC</option>
-<option>AUD/JPY OTC</option>
+<option>USD/BRL OTC</option>
+<option>USD/INR OTC</option>
+<option>EUR/CAD OTC</option>
+<option>GBP/CAD OTC</option>
 <option>CAD/JPY OTC</option>
 <option>CHF/JPY OTC</option>
+<option>NZD/JPY OTC</option>
+<option>AUD/CAD OTC</option>
+<option>AUD/CHF OTC</option>
+<option>GBP/CHF OTC</option>
+<option>EUR/CHF OTC</option>
+<option>EUR/NZD OTC</option>
+<option>GBP/NZD OTC</option>
+<option>NZD/CAD OTC</option>
+<option>NZD/CHF OTC</option>
 </select>
 
 <label>Expiry Time</label>
@@ -63,72 +152,175 @@ button{background:#00c8ff;color:#00111c;font-weight:bold}
 <option>15 Seconds</option>
 <option>30 Seconds</option>
 <option>1 Minute</option>
+<option>5 Minutes</option>
 </select>
-</div>
 
-<div class="card">
-<h3>📡 API SETTINGS</h3>
-<input id="api" placeholder="Enter API URL">
-<button onclick="saveAPI()">SAVE API</button>
-<p class="small" id="apiStatus">API Not Connected</p>
-</div>
-
-<div class="card">
-<h3>📊 LIVE SIGNAL PANEL</h3>
-<div class="small" id="clock">00:00:00</div>
-<div class="signal wait" id="signal">WAIT</div>
-<p class="small" id="details">Press Generate Signal</p>
 <button onclick="generate()">GENERATE SIGNAL</button>
-<button onclick="startAuto()">START AUTO SIGNAL</button>
-<button onclick="stopAuto()">STOP AUTO SIGNAL</button>
 </div>
 
+<!-- SIGNAL DISPLAY -->
+<div class="card signal">
+<small>YOUR SIGNAL</small>
+<h2 id="signal" class="wait">WAIT</h2>
+<p id="pairName">Select OTC Pair</p>
+
+<div class="row">
+<span>EXPIRY</span>
+<strong id="expiryText">1 Minute</strong>
+</div>
+
+<div class="row">
+<span>MODE</span>
+<strong id="modeText">DEMO</strong>
+</div>
+
+<div class="row">
+<span>SIGNAL TIME</span>
+<strong id="signalTime">--:--:--</strong>
+</div>
+</div>
+
+<!-- AUTO SIGNAL -->
 <div class="card">
-<h3>📋 SIGNAL HISTORY</h3>
-<div id="history" class="small">No signals yet</div>
+<h3>AUTO SIGNAL</h3>
+<button onclick="startAuto()">START AUTO SIGNAL</button>
+<button onclick="stopAuto()" style="background:#a83242">
+STOP AUTO SIGNAL
+</button>
+<p id="autoStatus" class="status">Auto signal stopped</p>
 </div>
 
-<p class="small">KAVI QUOTEX SIGNAL PRO<br>Educational demo only. Not guaranteed trading signals.</p>
+<!-- API SETTINGS -->
+<div class="card">
+<h3>API SETTINGS</h3>
+<input id="api" type="url" placeholder="Enter API URL">
+<button onclick="saveAPI()">SAVE API URL</button>
+<p id="apiMsg"></p>
+<small>API URL saving does not confirm a real connection.</small>
+</div>
+
+<button onclick="logout()" style="background:#344563">
+LOGOUT
+</button>
+
 </div>
 </div>
+
+<footer>
+KAVI QUOTEX SIGNAL PRO<br>
+Signals are experimental and not verified market predictions.
+</footer>
 
 <script>
-let auto=null;
+const APP_PASSWORD = "karthick92@";
+let auto = null;
 
 function login(){
-if(document.getElementById("pass").value==="karthick92@"){
-document.getElementById("login").classList.add("hidden");
-document.getElementById("app").classList.remove("hidden");
-}else alert("Wrong Password");
+ const password = document.getElementById("pass").value;
+
+ if(password === APP_PASSWORD){
+  document.getElementById("login").classList.add("hidden");
+  document.getElementById("app").classList.remove("hidden");
+  document.getElementById("loginMsg").textContent = "";
+ }else{
+  document.getElementById("loginMsg").textContent = "Wrong Password";
+ }
 }
 
-function saveAPI(){
-let url=document.getElementById("api").value.trim();
-if(!url)return alert("Enter API URL");
-localStorage.setItem("kavi_api",url);
-document.getElementById("apiStatus").innerText="API URL Saved - Connection Not Verified";
+function logout(){
+ stopAuto();
+ document.getElementById("app").classList.add("hidden");
+ document.getElementById("login").classList.remove("hidden");
+ document.getElementById("pass").value = "";
 }
 
 function generate(){
-let choices=["STRONG BUY","STRONG SELL","WAIT"];
-let result=choices[Math.floor(Math.random()*3)];
-let el=document.getElementById("signal");
-el.innerText=result;
-el.className="signal "+(result==="STRONG BUY"?"buy":result==="STRONG SELL"?"sell":"wait");
-let pair=document.getElementById("pair").value;
-let expiry=document.getElementById("expiry").value;
-let time=new Date().toLocaleTimeString();
-document.getElementById("details").innerText=pair+" | "+expiry+" | "+time;
-let h=document.getElementById("history");
-if(h.innerText==="No signals yet")h.innerText="";
-h.innerHTML="<p>"+time+" | "+pair+" | "+result+"</p>"+h.innerHTML;
+ const choices = ["STRONG BUY","STRONG SELL","WAIT"];
+ const result = choices[Math.floor(Math.random()*choices.length)];
+
+ const signal = document.getElementById("signal");
+ signal.textContent = result;
+
+ if(result === "STRONG BUY"){
+  signal.className = "buy";
+ }else if(result === "STRONG SELL"){
+  signal.className = "sell";
+ }else{
+  signal.className = "wait";
+ }
+
+ document.getElementById("pairName").textContent =
+  document.getElementById("pair").value;
+
+ document.getElementById("expiryText").textContent =
+  document.getElementById("expiry").value;
+
+ document.getElementById("modeText").textContent =
+  document.getElementById("mode").value;
+
+ document.getElementById("signalTime").textContent =
+  new Date().toLocaleTimeString();
 }
 
 function startAuto(){
-if(auto)return;
-generate();
-auto=setInterval(generate,15000);
+ stopAuto();
+ generate();
+
+ auto = setInterval(function(){
+  generate();
+ },15000);
+
+ document.getElementById("autoStatus").textContent =
+  "AUTO SIGNAL RUNNING - 15 SEC";
 }
 
 function stopAuto(){
-clearInterval
+ if(auto !== null){
+  clearInterval(auto);
+  auto = null;
+ }
+
+ document.getElementById("autoStatus").textContent =
+  "AUTO SIGNAL STOPPED";
+}
+
+function saveAPI(){
+ const value = document.getElementById("api").value.trim();
+
+ localStorage.setItem("kavi_api",value);
+
+ document.getElementById("apiMsg").textContent =
+  "API URL SAVED - CONNECTION NOT VERIFIED";
+}
+
+function updateClock(){
+ document.getElementById("clock").textContent =
+  new Date().toLocaleTimeString();
+}
+
+window.addEventListener("load",function(){
+
+ const saved = localStorage.getItem("kavi_api");
+
+ if(saved){
+  document.getElementById("api").value = saved;
+ }
+
+ updateClock();
+ setInterval(updateClock,1000);
+
+ if("serviceWorker" in navigator &&
+    location.protocol.startsWith("http")){
+
+  navigator.serviceWorker.register("./sw.js")
+   .catch(function(error){
+    console.log("Service worker unavailable",error);
+   });
+ }
+
+});
+
+</script>
+
+</body>
+</html>
