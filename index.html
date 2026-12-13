@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#080d1c">
-<title>KAVI QUOTEX SIGNAL PRO</title>
+<title>KAVI QUOTEX SIGNAL PRO AUTO</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#080d1c;color:white;font-family:Arial}
@@ -19,22 +19,21 @@ label{display:block;margin:12px 0 5px;color:#aebbd1}
 input,select,button{width:100%;padding:13px;border-radius:9px;border:1px solid #344563;background:#080d1c;color:white;font-size:15px}
 button{background:#007cce;border:0;font-weight:bold;margin-top:12px}
 .stop{background:#8c2937}
-.row{display:flex;justify-content:space-between;margin:13px 0;gap:10px}
 .signal{text-align:center;padding:24px 12px}
 .signal h2{font-size:30px;margin:12px 0}
 .buy{color:#00e676}
 .sell{color:#ff5252}
 .wait{color:#ffd740}
 .status{color:#00e5ff}
-.note{font-size:12px;line-height:1.5;color:#9aaac5;overflow-wrap:anywhere}
+.note{font-size:12px;line-height:1.5;color:#9aaac5}
+.row{display:flex;justify-content:space-between;margin:13px 0;gap:10px}
 footer{text-align:center;color:#7888a5;padding:18px;font-size:12px}
 </style>
 </head>
 <body>
-
 <header>
 <h1>KAVI QUOTEX SIGNAL PRO</h1>
-<div class="sub">EMA 9 / EMA 21 · RSI 14 · OTC ANALYSIS</div>
+<div class="sub">AUTO SIGNAL ANALYSIS</div>
 </header>
 
 <main class="wrap">
@@ -42,17 +41,20 @@ footer{text-align:center;color:#7888a5;padding:18px;font-size:12px}
 <div class="card">
 <div class="row">
 <span>APP STATUS</span>
-<b id="status" class="status">WAITING FOR DATA</b>
+<b id="status" class="status">READY</b>
 </div>
 <div class="row">
 <span>TIME</span>
 <b id="clock">--:--:--</b>
 </div>
+<div class="row">
+<span>AUTO CHECK</span>
+<b id="autoStatus">STOPPED</b>
+</div>
 </div>
 
 <div class="card">
 <h3>TRADING SETTINGS</h3>
-
 <label>Trading Mode</label>
 <select id="mode">
 <option>DEMO</option>
@@ -72,10 +74,6 @@ footer{text-align:center;color:#7888a5;padding:18px;font-size:12px}
 <option>EUR/JPY OTC</option>
 <option>GBP/JPY OTC</option>
 <option>AUD/JPY OTC</option>
-<option>EUR/AUD OTC</option>
-<option>GBP/AUD OTC</option>
-<option>USD/BRL OTC</option>
-<option>USD/INR OTC</option>
 </select>
 
 <label>Expiry Time</label>
@@ -83,58 +81,56 @@ footer{text-align:center;color:#7888a5;padding:18px;font-size:12px}
 <option>1 Minute</option>
 <option>5 Minutes</option>
 </select>
+</div>
 
-<label>Authorized Candle Data API URL</label>
-<input id="api" type="url" placeholder="Enter API URL">
+<div class="card">
+<h3>MANUAL CANDLE DATA</h3>
+<p class="note">Quotex chart-ல் உள்ள candle values மற்றும் indicators-ஐ உள்ளிடவும்.</p>
 
-<p class="note">
-API must return JSON containing at least 30 completed candles:
-{"candles":[{"open":1,"high":2,"low":1,"close":1.5}]}
-The data source must support the exact selected OTC pair.
-</p>
+<label>Candle Open</label>
+<input id="open" type="number" step="any">
 
-<button onclick="saveAPI()">SAVE API URL</button>
-<button onclick="generate()">CHECK SIGNAL NOW</button>
+<label>Candle Close</label>
+<input id="close" type="number" step="any">
+
+<label>EMA 9</label>
+<input id="ema9" type="number" step="any">
+
+<label>EMA 21</label>
+<input id="ema21" type="number" step="any">
+
+<label>RSI 14</label>
+<input id="rsi" type="number" min="0" max="100" step="any">
+
+<button onclick="saveData()">SAVE CANDLE DATA</button>
+</div>
+
+<div class="card">
+<h3>AUTO SIGNAL CONTROL</h3>
 <button onclick="startAuto()">START AUTO SIGNAL</button>
 <button class="stop" onclick="stopAuto()">STOP AUTO SIGNAL</button>
-
-<p id="message" class="note">
-No live data connected. Signal remains WAIT.
-</p>
+<button onclick="checkSignal()">CHECK SIGNAL NOW</button>
+<p id="message" class="note">Waiting for verified candle data.</p>
 </div>
 
 <div class="card signal">
 <small>LATEST SIGNAL</small>
 <h2 id="signal" class="wait">WAIT</h2>
-<p id="reason">Waiting for candle data.</p>
+<p id="reason">No verified candle data.</p>
 
-<div class="row">
-<span>PAIR</span>
-<b id="pairName">--</b>
-</div>
-<div class="row">
-<span>EMA 9 / EMA 21</span>
-<b id="emaOut">--</b>
-</div>
-<div class="row">
-<span>RSI 14</span>
-<b id="rsiOut">--</b>
-</div>
-<div class="row">
-<span>MODE</span>
-<b id="modeOut">DEMO</b>
-</div>
-<div class="row">
-<span>SIGNAL TIME</span>
-<b id="signalTime">--</b>
-</div>
+<div class="row"><span>PAIR</span><b id="pairName">--</b></div>
+<div class="row"><span>EMA 9 / EMA 21</span><b id="emaOut">--</b></div>
+<div class="row"><span>RSI 14</span><b id="rsiOut">--</b></div>
+<div class="row"><span>EXPIRY</span><b id="expiryOut">--</b></div>
+<div class="row"><span>MODE</span><b id="modeOut">DEMO</b></div>
+<div class="row"><span>SIGNAL TIME</span><b id="signalTime">--</b></div>
 </div>
 
 <div class="card">
 <h3>SIGNAL RULES</h3>
 <p class="note"><b class="buy">STRONG BUY</b>: EMA 9 above EMA 21 + RSI at least 55 + bullish candle.</p>
 <p class="note"><b class="sell">STRONG SELL</b>: EMA 9 below EMA 21 + RSI at most 45 + bearish candle.</p>
-<p class="note"><b class="wait">WAIT</b>: Indicators disagree or data is missing.</p>
+<p class="note"><b class="wait">WAIT</b>: Missing data or indicators disagree.</p>
 </div>
 
 </main>
@@ -145,133 +141,84 @@ Educational analysis only. No profit guarantee.
 </footer>
 
 <script>
-const $ = id => document.getElementById(id);
-let autoTimer = null;
+const $=id=>document.getElementById(id);
+let autoTimer=null;
+let saved=null;
 
 function clock(){
- $("clock").textContent = new Date().toLocaleTimeString();
+ $("clock").textContent=new Date().toLocaleTimeString();
 }
 setInterval(clock,1000);
 clock();
 
+function saveData(){
+ const ids=["open","close","ema9","ema21","rsi"];
+ if(ids.some(id=>$(id).value.trim()==="")){
+  $("message").textContent="Enter all candle values.";
+  return;
+ }
+ saved={
+  open:Number($("open").value),
+  close:Number($("close").value),
+  ema9:Number($("ema9").value),
+  ema21:Number($("ema21").value),
+  rsi:Number($("rsi").value)
+ };
+ $("message").textContent="Values saved for analysis.";
+ checkSignal();
+}
+
 function showSignal(name,reason){
  $("signal").textContent=name;
- $("signal").className =
- name==="STRONG BUY" ? "buy" :
- name==="STRONG SELL" ? "sell" : "wait";
+ $("signal").className=
+ name==="STRONG BUY"?"buy":
+ name==="STRONG SELL"?"sell":"wait";
  $("reason").textContent=reason;
  $("signalTime").textContent=new Date().toLocaleTimeString();
 }
 
-function ema(values,period){
- const k=2/(period+1);
- let value=values.slice(0,period)
- .reduce((a,b)=>a+b,0)/period;
- for(let i=period;i<values.length;i++){
-  value=values[i]*k+value*(1-k);
- }
- return value;
-}
-
-function rsi(values,period=14){
- let gains=0,losses=0;
- for(let i=values.length-period;i<values.length;i++){
-  let change=values[i]-values[i-1];
-  if(change>0) gains+=change;
-  else losses-=change;
- }
- let avgGain=gains/period;
- let avgLoss=losses/period;
- if(avgLoss===0)return 100;
- return 100-(100/(1+avgGain/avgLoss));
-}
-
-function normalize(data){
- const candles=Array.isArray(data)?data:data.candles;
- if(!Array.isArray(candles))throw Error("Invalid candle data");
- return candles.map(c=>({
-  open:Number(c.open),
-  close:Number(c.close)
- })).filter(c=>
-  Number.isFinite(c.open)&&Number.isFinite(c.close)
- );
-}
-
-async function generate(){
- const url=$("api").value.trim();
+function checkSignal(){
  $("pairName").textContent=$("pair").value;
  $("modeOut").textContent=$("mode").value;
+ $("expiryOut").textContent=$("expiry").value;
 
- if(!url){
-  $("status").textContent="NO DATA";
-  showSignal("WAIT","API data connection is not configured.");
+ if(!saved){
+  $("status").textContent="WAITING FOR DATA";
+  showSignal("WAIT","No candle data entered.");
   return;
  }
 
- try{
-  $("status").textContent="CONNECTING";
+ const {open,close,ema9,ema21,rsi}=saved;
 
-  const u=new URL(url);
-  u.searchParams.set("symbol",
-   $("pair").value.replace(" OTC","").replace("/","")+"_OTC");
-  u.searchParams.set("interval","1m");
-  u.searchParams.set("limit","100");
-
-  const response=await fetch(u.toString(),{
-   cache:"no-store"
-  });
-
-  if(!response.ok)throw Error("API HTTP "+response.status);
-
-  const data=await response.json();
-  const candles=normalize(data);
-
-  if(candles.length<30)
-   throw Error("Need 30 completed candles");
-
-  const closes=candles.map(c=>c.close);
-  const e9=ema(closes,9);
-  const e21=ema(closes,21);
-  const rv=rsi(closes,14);
-  const last=candles[candles.length-1];
-
-  $("emaOut").textContent=e9.toFixed(6)+" / "+e21.toFixed(6);
-  $("rsiOut").textContent=rv.toFixed(1);
-
-  if(e9>e21 && rv>=55 && last.close>last.open){
-   showSignal("STRONG BUY","EMA, RSI and candle agree.");
-  }
-  else if(e9<e21 && rv<=45 && last.close<last.open){
-   showSignal("STRONG SELL","EMA, RSI and candle agree.");
-  }
-  else{
-   showSignal("WAIT","Indicators do not agree.");
-  }
-
-  $("status").textContent="DATA RECEIVED";
-  $("message").textContent=
-   "Data received. Verify the source is the correct Quotex OTC feed.";
-
- }catch(error){
-  $("status").textContent="DATA ERROR";
-  $("emaOut").textContent="--";
-  $("rsiOut").textContent="--";
-  showSignal("WAIT",error.message);
-  $("message").textContent=
-   "Check API URL, JSON format, CORS and OTC support.";
+ if(![open,close,ema9,ema21,rsi].every(Number.isFinite)||rsi<0||rsi>100){
+  $("status").textContent="INVALID DATA";
+  showSignal("WAIT","Invalid candle values.");
+  return;
  }
-}
 
-function saveAPI(){
- localStorage.setItem("kavi_api",$("api").value.trim());
- $("message").textContent="API URL saved. Connection not verified.";
+ $("emaOut").textContent=ema9+" / "+ema21;
+ $("rsiOut").textContent=rsi;
+
+ if(ema9>ema21&&rsi>=55&&close>open){
+  showSignal("STRONG BUY","Bullish indicator alignment.");
+ }
+ else if(ema9<ema21&&rsi<=45&&close<open){
+  showSignal("STRONG SELL","Bearish indicator alignment.");
+ }
+ else{
+  showSignal("WAIT","Indicators do not agree.");
+ }
+
+ $("status").textContent="MANUAL DATA ANALYSIS";
 }
 
 function startAuto(){
  stopAuto();
- generate();
- autoTimer=setInterval(generate,15000);
- $("message").textContent="Auto checking every 15 seconds.";
+ $("autoStatus").textContent="RUNNING";
+ checkSignal();
+ autoTimer=setInterval(checkSignal,15000);
+ $("message").textContent=
+ "Auto checking every 15 seconds using saved values.";
 }
 
 function stopAuto(){
@@ -279,10 +226,14 @@ function stopAuto(){
   clearInterval(autoTimer);
   autoTimer=null;
  }
- $("message").textContent="Auto signal stopped.";
+ $("autoStatus").textContent="STOPPED";
 }
 
-$("api").value=localStorage.getItem("kavi_api")||"";
+$("pair").addEventListener("change",()=>{
+ saved=null;
+ showSignal("WAIT","Pair changed. Enter fresh candle data.");
+ $("status").textContent="WAITING FOR DATA";
+});
 </script>
 </body>
 </html>
