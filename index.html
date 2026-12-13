@@ -3,195 +3,190 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KAVI QUOTEX SIGNAL PRO</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#07111f;color:white;font-family:Arial}
 .app{max-width:480px;margin:auto;padding:16px}
 h2{text-align:center;color:#38d5ff}
-.card{background:#122238;border:1px solid #29415e;
-border-radius:15px;padding:16px;margin:13px 0}
-label{display:block;margin-top:12px;color:#b8c9dc;font-size:13px}
-select,input,button{width:100%;padding:13px;margin-top:8px;
-border:1px solid #344d69;border-radius:9px;
-background:#0b192b;color:white;font-size:15px}
-button{background:#078bd0;border:0;font-weight:bold}
-.signal{text-align:center;padding:25px}
-.signal h1{font-size:30px}
-.buy{color:#36e5a0}.sell{color:#ff637a}.wait{color:#ffd166}
-.row{display:flex;justify-content:space-between;margin:12px 0}
-.small{font-size:12px;color:#9eb2ca;line-height:1.5}
+.card{background:#122238;border:1px solid #29415e;border-radius:15px;padding:16px;margin:13px 0}
+label{display:block;color:#b8c9dc;margin:12px 0 6px}
+input,select,button{width:100%;padding:13px;border-radius:9px;border:1px solid #38516e;background:#091727;color:white;font-size:15px}
+button{background:#087fae;border:0;font-weight:bold;margin-top:12px}
+button:active{opacity:.7}
+.signal{text-align:center;font-size:27px;font-weight:bold;padding:22px;color:#ffcc45}
+.buy{color:#35e58a}.sell{color:#ff6565}.wait{color:#ffcc45}
+.small{font-size:12px;color:#a9bbcf;text-align:center}
+.status{color:#ffcc45;text-align:center;font-size:13px}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
 </style>
 </head>
 <body>
 <div class="app">
-<h2>KAVI QUOTEX SIGNAL PRO</h2>
+<h2>⚡ KAVI QUOTEX SIGNAL PRO</h2>
+<div class="card">
+<div class="status" id="status">● READY TO CONNECT</div>
+<label>API KEY (Twelve Data)</label>
+<input id="api" type="password" placeholder="Enter your API key">
+<button onclick="saveKey()">SAVE API KEY</button>
+<p class="small">API key is saved in this browser only. Do not share this HTML publicly with your key.</p>
+</div>
 
 <div class="card">
-<label>MARKET MODE</label>
-<select id="mode" onchange="loadPairs()">
-<option value="live">LIVE FOREX</option>
-<option value="otc">QUOTEX OTC</option>
-<option value="demo">DEMO PRACTICE</option>
+<label>Select Pair</label>
+<select id="pair">
+<option>EUR/USD</option><option>GBP/USD</option>
+<option>USD/JPY</option><option>USD/CHF</option>
+<option>AUD/USD</option><option>USD/CAD</option>
+<option>NZD/USD</option><option>EUR/GBP</option>
+<option>EUR/JPY</option><option>GBP/JPY</option>
+<option>AUD/JPY</option><option>EUR/CHF</option>
+<option>GBP/CHF</option><option>CAD/JPY</option>
+<option>CHF/JPY</option><option>AUD/CAD</option>
+<option>EUR/AUD</option><option>GBP/AUD</option>
+<option>NZD/JPY</option><option>EUR/CAD</option>
 </select>
-
-<label>SEARCH PAIR</label>
-<input id="search" placeholder="Search pair..." oninput="loadPairs()">
-
-<label>SELECT PAIR</label>
-<select id="pair"></select>
-
-<label>TIMEFRAME</label>
+<label>Market</label>
+<select id="market">
+<option value="LIVE">LIVE FOREX</option>
+<option value="OTC">QUOTEX OTC (not connected)</option>
+</select>
+<div class="row">
+<div>
+<label>Timeframe</label>
 <select id="interval">
-<option value="1min">1 MINUTE</option>
-<option value="5min">5 MINUTES</option>
+<option value="1min">1 Minute</option>
+<option value="5min">5 Minutes</option>
 </select>
-
-<button onclick="getSignal()">GET SIGNAL</button>
-<p id="status" class="small">Waiting for connection</p>
 </div>
-
-<div class="card signal">
-<div class="small">CURRENT SIGNAL</div>
-<h1 id="signal" class="wait">WAIT</h1>
-<p id="reason" class="small">Select a pair and get signal.</p>
+<div>
+<label>Auto refresh</label>
+<select id="refresh">
+<option value="30">30 Seconds</option>
+<option value="60">60 Seconds</option>
+<option value="0">OFF</option>
+</select>
 </div>
-
-<div class="card">
-<div class="row"><span>PAIR</span><b id="showPair">EUR/USD</b></div>
-<div class="row"><span>MODE</span><b id="showMode">LIVE</b></div>
-<div class="row"><span>PRICE</span><b id="price">—</b></div>
-<div class="row"><span>RSI</span><b id="rsi">—</b></div>
-<div class="row"><span>EMA 9 / 21</span><b id="ema">—</b></div>
-<div class="row"><span>TIMER</span><b id="timer">60</b></div>
+</div>
+<button onclick="getSignal()">GET LIVE SIGNAL</button>
+<div class="signal wait" id="signal">WAITING</div>
+<div class="small" id="detail">Select pair and get signal</div>
 </div>
 
 <div class="card">
-<b>SERVER SETTINGS</b>
-<input id="server" placeholder="Cloudflare Worker URL">
-<button onclick="connectServer()">CONNECT SERVER</button>
+<h3>⏱ SIGNAL TIMER</h3>
+<div class="signal" id="timer">00:00</div>
+<button onclick="startTimer()">START TIMER</button>
 </div>
-
 <div class="card">
-<b>OTC DATA STATUS</b>
-<p class="small" style="color:#ffd166">
-30 OTC pair names are available in the list.
-Actual Quotex OTC prices are not connected.
-Signals remain disabled until a genuine authorized feed is available.
-</p>
+<h3>📡 SIGNAL INFORMATION</h3>
+<p id="info" class="small">Connect a valid API key to retrieve market candles.</p>
+<p class="small">Signals are technical estimates, not guaranteed trading results.</p>
 </div>
-<p class="small" style="text-align:center">
-Educational use only. No guaranteed trading results.
-</p>
 </div>
 
 <script>
-const livePairs=[
-"EUR/USD","GBP/USD","USD/JPY","USD/CHF",
-"AUD/USD","USD/CAD","NZD/USD","EUR/JPY",
-"GBP/JPY","EUR/GBP","AUD/JPY","EUR/AUD"
-];
+let countdown=null, auto=null, seconds=0;
 
-const otcPairs=[
-"EUR/USD OTC","GBP/USD OTC","USD/JPY OTC",
-"AUD/USD OTC","USD/CHF OTC","USD/CAD OTC",
-"NZD/USD OTC","EUR/JPY OTC","GBP/JPY OTC",
-"EUR/GBP OTC","AUD/JPY OTC","EUR/AUD OTC",
-"GBP/AUD OTC","GBP/CHF OTC","EUR/CHF OTC",
-"CAD/JPY OTC","CHF/JPY OTC","NZD/JPY OTC",
-"AUD/CAD OTC","AUD/CHF OTC","EUR/CAD OTC",
-"GBP/CAD OTC","CAD/CHF OTC","NZD/CAD OTC",
-"NZD/CHF OTC","AUD/NZD OTC","EUR/NZD OTC",
-"GBP/NZD OTC","USD/INR OTC","USD/BRL OTC"
-];
-
-function loadPairs(){
- const mode=document.getElementById("mode").value;
- const search=document.getElementById("search").value.toUpperCase();
- const list=mode==="otc"?otcPairs:livePairs;
- const select=document.getElementById("pair");
- select.innerHTML="";
- list.filter(p=>p.includes(search)).forEach(p=>{
-  const option=document.createElement("option");
-  option.value=p;
-  option.textContent=p;
-  select.appendChild(option);
- });
+function saveKey(){
+ const key=document.getElementById("api").value.trim();
+ if(!key){alert("Enter API key");return}
+ localStorage.setItem("kavi_api",key);
+ document.getElementById("status").innerText="● API KEY SAVED";
 }
+window.onload=()=>{
+ const k=localStorage.getItem("kavi_api");
+ if(k) document.getElementById("api").value=k;
+};
 
-let timerId;
-function startTimer(){
- clearInterval(timerId);
- let sec=document.getElementById("interval").value==="1min"?60:300;
- document.getElementById("timer").textContent=sec;
- timerId=setInterval(()=>{
-  sec--;
-  if(sec<0)sec=document.getElementById("interval").value==="1min"?60:300;
-  document.getElementById("timer").textContent=sec;
- },1000);
+function ema(data,period){
+ let k=2/(period+1),v=data[0];
+ for(let i=1;i<data.length;i++)v=data[i]*k+v*(1-k);
+ return v;
 }
-
-async function connectServer(){
- const base=document.getElementById("server").value.trim().replace(/\/+$/,"");
- if(!base){document.getElementById("status").textContent="Enter server URL";return;}
- try{
-  const r=await fetch(base+"/health");
-  const d=await r.json();
-  if(!r.ok||!d.ok)throw Error("Server unavailable");
-  document.getElementById("status").textContent="SERVER CONNECTED";
- }catch(e){
-  document.getElementById("status").textContent=e.message;
+function rsi(values,period=14){
+ let gains=0,losses=0;
+ for(let i=values.length-period;i<values.length;i++){
+  let d=values[i]-values[i-1];
+  if(d>0)gains+=d;else losses-=d;
  }
+ if(losses===0)return 100;
+ return 100-(100/(1+gains/losses));
 }
-
 async function getSignal(){
- const mode=document.getElementById("mode").value;
+ const key=localStorage.getItem("kavi_api");
+ const market=document.getElementById("market").value;
  const pair=document.getElementById("pair").value;
  const interval=document.getElementById("interval").value;
- document.getElementById("showPair").textContent=pair;
- document.getElementById("showMode").textContent=mode.toUpperCase();
- startTimer();
-
- const signal=document.getElementById("signal");
- const reason=document.getElementById("reason");
-
- if(mode==="otc"){
-  signal.textContent="UNAVAILABLE";
-  signal.className="wait";
-  reason.textContent="Genuine Quotex OTC feed is not connected.";
+ const out=document.getElementById("signal");
+ const status=document.getElementById("status");
+ if(market==="OTC"){
+  out.innerText="OTC DATA UNAVAILABLE";
+  out.className="signal wait";
+  document.getElementById("detail").innerText="No verified Quotex OTC feed connected.";
+  status.innerText="● OTC NOT CONNECTED";
   return;
  }
-
- if(mode==="demo"){
-  signal.textContent="DEMO ONLY";
-  signal.className="wait";
-  reason.textContent="Practice mode placeholder. No live market signal.";
-  return;
- }
-
- const base=document.getElementById("server").value.trim().replace(/\/+$/,"");
- if(!base){reason.textContent="Connect LIVE server first.";return;}
-
+ if(!key){alert("First enter and save your Twelve Data API key");return}
+ out.innerText="LOADING...";
+ out.className="signal wait";
+ status.innerText="● FETCHING LIVE CANDLES";
  try{
-  const url=base+"/signal?symbol="+encodeURIComponent(pair)+"&interval="+interval;
+  const url="https://api.twelvedata.com/time_series?symbol="+
+  encodeURIComponent(pair)+"&interval="+interval+
+  "&outputsize=80&apikey="+encodeURIComponent(key);
   const response=await fetch(url);
-  const data=await response.json();
-  if(!response.ok)throw Error(data.error||"Signal unavailable");
-
-  signal.textContent=data.signal;
-  signal.className=data.signal==="STRONG BUY"?"buy":
-  data.signal==="STRONG SELL"?"sell":"wait";
-  reason.textContent=data.reason;
-  document.getElementById("price").textContent=data.close;
-  document.getElementById("rsi").textContent=data.rsi;
-  document.getElementById("ema").textContent=data.ema9+" / "+data.ema21;
-  document.getElementById("status").textContent="Source: "+data.source;
+  const json=await response.json();
+  if(!json.values)throw new Error(json.message||"No candle data returned");
+  const candles=json.values.slice().reverse();
+  const closes=candles.map(c=>Number(c.close));
+  if(closes.length<30)throw new Error("Not enough candles");
+  const fast=ema(closes.slice(-40),9);
+  const slow=ema(closes.slice(-40),21);
+  const strength=rsi(closes,14);
+  let result="WAIT",cls="wait";
+  if(fast>slow && strength>55 && strength<75){
+   result="STRONG BUY";cls="buy";
+  }else if(fast<slow && strength<45 && strength>25){
+   result="STRONG SELL";cls="sell";
+  }
+  out.innerText=result;
+  out.className="signal "+cls;
+  document.getElementById("detail").innerText=
+   pair+" | "+interval+" | RSI: "+strength.toFixed(1);
+  document.getElementById("info").innerText=
+   "EMA 9: "+fast.toFixed(5)+" | EMA 21: "+slow.toFixed(5)+
+   " | Latest candle: "+candles[candles.length-1].datetime;
+  status.innerText="● LIVE DATA RECEIVED";
  }catch(e){
-  reason.textContent=e.message;
+  out.innerText="DATA ERROR";
+  out.className="signal wait";
+  status.innerText="● CONNECTION ERROR";
+  document.getElementById("detail").innerText=e.message;
  }
 }
-loadPairs();
+function startTimer(){
+ if(countdown)clearInterval(countdown);
+ seconds=60;
+ updateTimer();
+ countdown=setInterval(()=>{
+  seconds--;
+  if(seconds<=0){seconds=60}
+  updateTimer();
+ },1000);
+}
+function updateTimer(){
+ document.getElementById("timer").innerText=
+ String(Math.floor(seconds/60)).padStart(2,"0")+":"+
+ String(seconds%60).padStart(2,"0");
+}
+document.getElementById("refresh").addEventListener("change",e=>{
+ if(auto)clearInterval(auto);
+ let n=Number(e.target.value);
+ if(n>0)auto=setInterval(getSignal,n*1000);
+});
 </script>
 </body>
 </html>
