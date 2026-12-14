@@ -3,237 +3,116 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#080d1c">
-<title>KAVI QUOTEX SIGNAL PRO AUTO</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KAVI QUOTEX SIGNAL PRO</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#080d1c;color:white;font-family:Arial}
-header{text-align:center;padding:22px;background:#111a30}
-h1{color:#00e5ff;font-size:21px;margin:0}
-.sub{color:#9aaac5;font-size:12px;margin-top:6px}
-.wrap{max-width:520px;margin:auto;padding:14px}
-.card{background:#111a30;border:1px solid #263654;border-radius:14px;padding:16px;margin-bottom:13px}
-h3{margin-top:0}
-label{display:block;margin:12px 0 5px;color:#aebbd1}
-input,select,button{width:100%;padding:13px;border-radius:9px;border:1px solid #344563;background:#080d1c;color:white;font-size:15px}
-button{background:#007cce;border:0;font-weight:bold;margin-top:12px}
-.stop{background:#8c2937}
-.signal{text-align:center;padding:24px 12px}
-.signal h2{font-size:30px;margin:12px 0}
-.buy{color:#00e676}
-.sell{color:#ff5252}
-.wait{color:#ffd740}
-.status{color:#00e5ff}
-.note{font-size:12px;line-height:1.5;color:#9aaac5}
-.row{display:flex;justify-content:space-between;margin:13px 0;gap:10px}
-footer{text-align:center;color:#7888a5;padding:18px;font-size:12px}
+header{text-align:center;padding:22px;background:#111c35;color:#64e6ff}
+main{max-width:500px;margin:auto;padding:16px}
+.card{background:#14213c;border:1px solid #30446b;border-radius:15px;padding:17px;margin:14px 0}
+label{display:block;margin:12px 0 6px;color:#b9c9e4}
+input,select{width:100%;padding:13px;background:#080f22;color:white;border:1px solid #52688f;border-radius:9px}
+button{width:100%;padding:15px;background:#12b9d1;color:#061321;border:0;border-radius:10px;font-weight:bold;margin-top:14px}
+#signal{text-align:center;font-size:30px;font-weight:bold;padding:20px}
+.green{color:#4ff0a0}.red{color:#ff7185}.yellow{color:#ffd36b}
+small{color:#aebbd2;line-height:1.5}
 </style>
 </head>
 <body>
 <header>
-<h1>KAVI QUOTEX SIGNAL PRO</h1>
-<div class="sub">AUTO SIGNAL ANALYSIS</div>
+<h2>KAVI QUOTEX SIGNAL PRO</h2>
+<small>EMA 9/21 • RSI 14 • DEMO</small>
 </header>
-
-<main class="wrap">
-
+<main>
 <div class="card">
-<div class="row">
-<span>APP STATUS</span>
-<b id="status" class="status">READY</b>
-</div>
-<div class="row">
-<span>TIME</span>
-<b id="clock">--:--:--</b>
-</div>
-<div class="row">
-<span>AUTO CHECK</span>
-<b id="autoStatus">STOPPED</b>
-</div>
-</div>
-
-<div class="card">
-<h3>TRADING SETTINGS</h3>
-<label>Trading Mode</label>
-<select id="mode">
-<option>DEMO</option>
-<option>LIVE</option>
+<h3>Trading Setup</h3>
+<label>Market</label>
+<select id="market">
+<option>OTC</option>
+<option>Normal Market</option>
 </select>
-
-<label>OTC Currency Pair</label>
-<select id="pair">
-<option>EUR/USD OTC</option>
-<option>GBP/USD OTC</option>
-<option>USD/JPY OTC</option>
-<option>USD/CHF OTC</option>
-<option>AUD/USD OTC</option>
-<option>USD/CAD OTC</option>
-<option>NZD/USD OTC</option>
-<option>EUR/GBP OTC</option>
-<option>EUR/JPY OTC</option>
-<option>GBP/JPY OTC</option>
-<option>AUD/JPY OTC</option>
+<label>RSI (14)</label>
+<input id="rsi" type="number" min="0" max="100" placeholder="Enter RSI">
+<label>EMA Trend</label>
+<select id="trend">
+<option value="up">EMA 9 Above EMA 21</option>
+<option value="down">EMA 9 Below EMA 21</option>
+<option value="flat">No clear trend</option>
 </select>
-
-<label>Expiry Time</label>
-<select id="expiry">
-<option>1 Minute</option>
-<option>5 Minutes</option>
+<label>Last closed candle</label>
+<select id="candle">
+<option value="bull">Bullish</option>
+<option value="bear">Bearish</option>
+<option value="none">Unclear</option>
 </select>
+<button onclick="analyze()">ANALYZE SIGNAL</button>
+<div id="signal" class="yellow">WAIT</div>
+<p id="reason"></p>
 </div>
 
 <div class="card">
-<h3>MANUAL CANDLE DATA</h3>
-<p class="note">Quotex chart-ல் உள்ள candle values மற்றும் indicators-ஐ உள்ளிடவும்.</p>
-
-<label>Candle Open</label>
-<input id="open" type="number" step="any">
-
-<label>Candle Close</label>
-<input id="close" type="number" step="any">
-
-<label>EMA 9</label>
-<input id="ema9" type="number" step="any">
-
-<label>EMA 21</label>
-<input id="ema21" type="number" step="any">
-
-<label>RSI 14</label>
-<input id="rsi" type="number" min="0" max="100" step="any">
-
-<button onclick="saveData()">SAVE CANDLE DATA</button>
+<h3>1 Minute Timer</h3>
+<div id="timer" style="font-size:35px;text-align:center">01:00</div>
+<button onclick="startTimer()">START TIMER</button>
 </div>
 
 <div class="card">
-<h3>AUTO SIGNAL CONTROL</h3>
-<button onclick="startAuto()">START AUTO SIGNAL</button>
-<button class="stop" onclick="stopAuto()">STOP AUTO SIGNAL</button>
-<button onclick="checkSignal()">CHECK SIGNAL NOW</button>
-<p id="message" class="note">Waiting for verified candle data.</p>
-</div>
-
-<div class="card signal">
-<small>LATEST SIGNAL</small>
-<h2 id="signal" class="wait">WAIT</h2>
-<p id="reason">No verified candle data.</p>
-
-<div class="row"><span>PAIR</span><b id="pairName">--</b></div>
-<div class="row"><span>EMA 9 / EMA 21</span><b id="emaOut">--</b></div>
-<div class="row"><span>RSI 14</span><b id="rsiOut">--</b></div>
-<div class="row"><span>EXPIRY</span><b id="expiryOut">--</b></div>
-<div class="row"><span>MODE</span><b id="modeOut">DEMO</b></div>
-<div class="row"><span>SIGNAL TIME</span><b id="signalTime">--</b></div>
+<h3>Risk Calculator</h3>
+<label>Demo Balance</label>
+<input id="balance" type="number" value="1000" oninput="risk()">
+<p>1% Risk Limit: <b id="one">10.00</b></p>
+<p>3% Daily Stop: <b id="three">30.00</b></p>
 </div>
 
 <div class="card">
-<h3>SIGNAL RULES</h3>
-<p class="note"><b class="buy">STRONG BUY</b>: EMA 9 above EMA 21 + RSI at least 55 + bullish candle.</p>
-<p class="note"><b class="sell">STRONG SELL</b>: EMA 9 below EMA 21 + RSI at most 45 + bearish candle.</p>
-<p class="note"><b class="wait">WAIT</b>: Missing data or indicators disagree.</p>
+<small>Important: This is a manual demo analysis tool. It does not connect to Quotex or receive live OTC prices. No signal guarantees a win. Test in demo mode only.</small>
 </div>
-
 </main>
-
-<footer>
-KAVI QUOTEX SIGNAL PRO<br>
-Educational analysis only. No profit guarantee.
-</footer>
-
 <script>
-const $=id=>document.getElementById(id);
-let autoTimer=null;
-let saved=null;
-
-function clock(){
- $("clock").textContent=new Date().toLocaleTimeString();
+function analyze(){
+let r=Number(document.getElementById('rsi').value);
+let t=document.getElementById('trend').value;
+let c=document.getElementById('candle').value;
+let s=document.getElementById('signal');
+let reason=document.getElementById('reason');
+s.className='yellow';
+s.innerText='WAIT';
+if(document.getElementById('rsi').value===''||r<0||r>100){
+reason.innerText='Enter valid RSI value';
+return;
 }
-setInterval(clock,1000);
-clock();
-
-function saveData(){
- const ids=["open","close","ema9","ema21","rsi"];
- if(ids.some(id=>$(id).value.trim()==="")){
-  $("message").textContent="Enter all candle values.";
-  return;
- }
- saved={
-  open:Number($("open").value),
-  close:Number($("close").value),
-  ema9:Number($("ema9").value),
-  ema21:Number($("ema21").value),
-  rsi:Number($("rsi").value)
- };
- $("message").textContent="Values saved for analysis.";
- checkSignal();
+if(t==='up'&&r>50&&r<70&&c==='bull'){
+s.innerText='CALL';
+s.className='green';
+reason.innerText='Demo filters aligned. Not a guaranteed signal.';
+}else if(t==='down'&&r<50&&r>30&&c==='bear'){
+s.innerText='PUT';
+s.className='red';
+reason.innerText='Demo filters aligned. Not a guaranteed signal.';
+}else{
+reason.innerText='Conditions not aligned. Skip this trade.';
 }
-
-function showSignal(name,reason){
- $("signal").textContent=name;
- $("signal").className=
- name==="STRONG BUY"?"buy":
- name==="STRONG SELL"?"sell":"wait";
- $("reason").textContent=reason;
- $("signalTime").textContent=new Date().toLocaleTimeString();
 }
-
-function checkSignal(){
- $("pairName").textContent=$("pair").value;
- $("modeOut").textContent=$("mode").value;
- $("expiryOut").textContent=$("expiry").value;
-
- if(!saved){
-  $("status").textContent="WAITING FOR DATA";
-  showSignal("WAIT","No candle data entered.");
-  return;
- }
-
- const {open,close,ema9,ema21,rsi}=saved;
-
- if(![open,close,ema9,ema21,rsi].every(Number.isFinite)||rsi<0||rsi>100){
-  $("status").textContent="INVALID DATA";
-  showSignal("WAIT","Invalid candle values.");
-  return;
- }
-
- $("emaOut").textContent=ema9+" / "+ema21;
- $("rsiOut").textContent=rsi;
-
- if(ema9>ema21&&rsi>=55&&close>open){
-  showSignal("STRONG BUY","Bullish indicator alignment.");
- }
- else if(ema9<ema21&&rsi<=45&&close<open){
-  showSignal("STRONG SELL","Bearish indicator alignment.");
- }
- else{
-  showSignal("WAIT","Indicators do not agree.");
- }
-
- $("status").textContent="MANUAL DATA ANALYSIS";
+function risk(){
+let b=Math.max(0,Number(document.getElementById('balance').value)||0);
+document.getElementById('one').innerText=(b*.01).toFixed(2);
+document.getElementById('three').innerText=(b*.03).toFixed(2);
 }
-
-function startAuto(){
- stopAuto();
- $("autoStatus").textContent="RUNNING";
- checkSignal();
- autoTimer=setInterval(checkSignal,15000);
- $("message").textContent=
- "Auto checking every 15 seconds using saved values.";
+let interval;
+function startTimer(){
+clearInterval(interval);
+let left=60;
+function show(){
+document.getElementById('timer').innerText=
+'00:'+String(left).padStart(2,'0');
+if(left<=0){clearInterval(interval);return;}
+left--;
 }
-
-function stopAuto(){
- if(autoTimer){
-  clearInterval(autoTimer);
-  autoTimer=null;
- }
- $("autoStatus").textContent="STOPPED";
+show();
+interval=setInterval(show,1000);
 }
-
-$("pair").addEventListener("change",()=>{
- saved=null;
- showSignal("WAIT","Pair changed. Enter fresh candle data.");
- $("status").textContent="WAITING FOR DATA";
-});
+risk();
 </script>
 </body>
 </html>
