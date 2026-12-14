@@ -4,115 +4,344 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#08111f">
 <title>KAVI QUOTEX SIGNAL PRO</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#080d1c;color:white;font-family:Arial}
-header{text-align:center;padding:22px;background:#111c35;color:#64e6ff}
-main{max-width:500px;margin:auto;padding:16px}
-.card{background:#14213c;border:1px solid #30446b;border-radius:15px;padding:17px;margin:14px 0}
-label{display:block;margin:12px 0 6px;color:#b9c9e4}
-input,select{width:100%;padding:13px;background:#080f22;color:white;border:1px solid #52688f;border-radius:9px}
-button{width:100%;padding:15px;background:#12b9d1;color:#061321;border:0;border-radius:10px;font-weight:bold;margin-top:14px}
-#signal{text-align:center;font-size:30px;font-weight:bold;padding:20px}
-.green{color:#4ff0a0}.red{color:#ff7185}.yellow{color:#ffd36b}
-small{color:#aebbd2;line-height:1.5}
+body{margin:0;background:#08111f;color:#fff;font-family:Arial}
+.wrap{max-width:850px;margin:auto;padding:12px}
+.panel{background:#13243a;border:1px solid #29415e;border-radius:14px;padding:15px;margin:12px 0}
+h2{text-align:center;color:#55a8ff}
+label{display:block;color:#aabbd0;font-size:13px;margin:10px 0 5px}
+input,select,button{width:100%;padding:12px;border-radius:9px;border:1px solid #34506d;background:#091729;color:white;font-size:15px}
+button{font-weight:bold;cursor:pointer;margin-top:10px}
+.primary{background:#1689ed;color:white}
+.green{background:#16c784;color:#061b12}
+.red{background:#e95768;color:white}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#091729;padding:13px;border-radius:10px;text-align:center}
+.stat b{display:block;font-size:20px;margin-top:8px}
+.signal{text-align:center;padding:20px;font-size:25px;font-weight:bold;border-radius:10px;background:#091729;color:#f5c451}
+.call{color:#16c784}.put{color:#ed5968}.wait{color:#f5c451}
+canvas{width:100%;height:260px;background:#091523;border-radius:10px}
+.small{font-size:12px;color:#aabbd0;line-height:1.5}
+.hidden{display:none}
 </style>
 </head>
 <body>
-<header>
+<div class="wrap">
+
 <h2>KAVI QUOTEX SIGNAL PRO</h2>
-<small>EMA 9/21 • RSI 14 • DEMO</small>
-</header>
-<main>
-<div class="card">
-<h3>Trading Setup</h3>
-<label>Market</label>
-<select id="market">
-<option>OTC</option>
-<option>Normal Market</option>
-</select>
-<label>RSI (14)</label>
-<input id="rsi" type="number" min="0" max="100" placeholder="Enter RSI">
-<label>EMA Trend</label>
-<select id="trend">
-<option value="up">EMA 9 Above EMA 21</option>
-<option value="down">EMA 9 Below EMA 21</option>
-<option value="flat">No clear trend</option>
-</select>
-<label>Last closed candle</label>
-<select id="candle">
-<option value="bull">Bullish</option>
-<option value="bear">Bearish</option>
-<option value="none">Unclear</option>
-</select>
-<button onclick="analyze()">ANALYZE SIGNAL</button>
-<div id="signal" class="yellow">WAIT</div>
-<p id="reason"></p>
+
+<div class="panel" id="login">
+<h3>APP LOGIN</h3>
+<label>Password</label>
+<input id="password" type="password" placeholder="Enter password">
+<button class="primary" onclick="login()">LOGIN</button>
 </div>
 
-<div class="card">
-<h3>1 Minute Timer</h3>
-<div id="timer" style="font-size:35px;text-align:center">01:00</div>
-<button onclick="startTimer()">START TIMER</button>
+<main id="app" class="hidden">
+
+<div class="panel">
+<h3>OTC MARKET</h3>
+<label>Search OTC Pair</label>
+<input id="search" placeholder="Search pair..." oninput="filterPairs()">
+<label>Select Pair</label>
+<select id="pair" onchange="changePair()"></select>
 </div>
 
-<div class="card">
-<h3>Risk Calculator</h3>
-<label>Demo Balance</label>
-<input id="balance" type="number" value="1000" oninput="risk()">
-<p>1% Risk Limit: <b id="one">10.00</b></p>
-<p>3% Daily Stop: <b id="three">30.00</b></p>
+<div class="panel">
+<h3 id="pairName">USD/INR (OTC)</h3>
+<canvas id="chart"></canvas>
+<p class="small">Simulated demo candles - Not live Quotex data.</p>
 </div>
 
-<div class="card">
-<small>Important: This is a manual demo analysis tool. It does not connect to Quotex or receive live OTC prices. No signal guarantees a win. Test in demo mode only.</small>
+<div class="panel">
+<h3>TRADE SETTINGS</h3>
+<label>Trade Duration</label>
+<select id="duration" onchange="resetTimer()">
+<option value="60">1 Minute</option>
+<option value="300">5 Minutes</option>
+</select>
+<div class="grid">
+<div class="stat">COUNTDOWN<b id="timer">01:00</b></div>
+<div class="stat">PRICE<b id="price">1.0000</b></div>
 </div>
+<div class="grid">
+<button class="green" onclick="startTimer()">START</button>
+<button class="red" onclick="stopTimer()">STOP</button>
+</div>
+<button onclick="resetTimer()">RESET</button>
+</div>
+
+<div class="panel">
+<h3>EMA + RSI SIGNAL</h3>
+<div class="grid">
+<div class="stat">EMA 9<b id="ema9">--</b></div>
+<div class="stat">EMA 21<b id="ema21">--</b></div>
+<div class="stat">RSI 14<b id="rsi">--</b></div>
+<div class="stat">TREND<b id="trend">--</b></div>
+</div>
+<div id="signal" class="signal wait" style="margin-top:15px">WAIT</div>
+<button class="primary" onclick="generateSignal()">GENERATE SIGNAL</button>
+<p class="small" id="info">Demo indicator only. Not a verified trading signal.</p>
+</div>
+
+<div class="panel">
+<h3>MARKET SNAPSHOT</h3>
+<div class="grid">
+<div class="stat">OPEN<b id="open">--</b></div>
+<div class="stat">HIGH<b id="high">--</b></div>
+<div class="stat">LOW<b id="low">--</b></div>
+</div>
+</div>
+
+<div class="panel small">
+IMPORTANT: This app uses simulated candles. It is not connected to Quotex or its OTC market feed. Signals are educational demonstrations, not guaranteed predictions. Never risk money based on these signals.
+</div>
+
+<button onclick="logout()">LOGOUT</button>
 </main>
+</div>
+
 <script>
-function analyze(){
-let r=Number(document.getElementById('rsi').value);
-let t=document.getElementById('trend').value;
-let c=document.getElementById('candle').value;
-let s=document.getElementById('signal');
-let reason=document.getElementById('reason');
-s.className='yellow';
-s.innerText='WAIT';
-if(document.getElementById('rsi').value===''||r<0||r>100){
-reason.innerText='Enter valid RSI value';
-return;
+const APP_PASSWORD="karthick92@";
+
+const pairs=[
+"USD/DZD (OTC)","USD/EGP (OTC)","USD/IDR (OTC)",
+"USD/JPY (OTC)","USD/MXN (OTC)","USD/PHP (OTC)",
+"AUD/NZD (OTC)","GBP/USD (OTC)","GBP/NZD (OTC)",
+"USD/ZAR (OTC)","NZD/USD (OTC)","GBP/CHF (OTC)",
+"USD/ARS (OTC)","NZD/JPY (OTC)","EUR/CHF (OTC)",
+"USD/CAD (OTC)","GBP/AUD (OTC)","USD/COP (OTC)",
+"USD/BRL (OTC)","GBP/CAD (OTC)","AUD/CAD (OTC)",
+"AUD/CHF (OTC)","AUD/JPY (OTC)","USD/INR (OTC)",
+"USD/NGN (OTC)","AUD/USD (OTC)","CAD/JPY (OTC)",
+"USD/BDT (OTC)","USD/PKR (OTC)","CHF/JPY (OTC)",
+"EUR/GBP (OTC)","EUR/NZD (OTC)"
+];
+
+let candles=[];
+let timer=null;
+let remaining=60;
+let running=false;
+
+function login(){
+if(document.getElementById("password").value===APP_PASSWORD){
+document.getElementById("login").classList.add("hidden");
+document.getElementById("app").classList.remove("hidden");
+init();
+}else alert("Wrong password");
 }
-if(t==='up'&&r>50&&r<70&&c==='bull'){
-s.innerText='CALL';
-s.className='green';
-reason.innerText='Demo filters aligned. Not a guaranteed signal.';
-}else if(t==='down'&&r<50&&r>30&&c==='bear'){
-s.innerText='PUT';
-s.className='red';
-reason.innerText='Demo filters aligned. Not a guaranteed signal.';
-}else{
-reason.innerText='Conditions not aligned. Skip this trade.';
+
+function logout(){
+stopTimer();
+document.getElementById("app").classList.add("hidden");
+document.getElementById("login").classList.remove("hidden");
+document.getElementById("password").value="";
 }
+
+function filterPairs(){
+let q=document.getElementById("search").value.toLowerCase();
+let filtered=pairs.filter(p=>p.toLowerCase().includes(q));
+let s=document.getElementById("pair");
+s.innerHTML="";
+filtered.forEach(p=>{
+let o=document.createElement("option");
+o.value=p;o.textContent=p;s.appendChild(o);
+});
+if(filtered.length)changePair();
 }
-function risk(){
-let b=Math.max(0,Number(document.getElementById('balance').value)||0);
-document.getElementById('one').innerText=(b*.01).toFixed(2);
-document.getElementById('three').innerText=(b*.03).toFixed(2);
+
+function init(){
+let s=document.getElementById("pair");
+s.innerHTML="";
+pairs.forEach(p=>{
+let o=document.createElement("option");
+o.value=p;o.textContent=p;s.appendChild(o);
+});
+s.value="USD/INR (OTC)";
+changePair();
+resetTimer();
 }
-let interval;
+
+function random(min,max){
+return Math.random()*(max-min)+min;
+}
+
+function makeCandles(){
+let p=100;
+candles=[];
+for(let i=0;i<100;i++){
+let o=p;
+let c=o+random(-0.5,0.5);
+candles.push({
+o,c,
+h:Math.max(o,c)+random(0,0.2),
+l:Math.min(o,c)-random(0,0.2)
+});
+p=c;
+}
+update();
+}
+
+function changePair(){
+document.getElementById("pairName").textContent=
+document.getElementById("pair").value;
+makeCandles();
+generateSignal();
+}
+
+function ema(values,period){
+let k=2/(period+1);
+let result=values[0];
+for(let i=1;i<values.length;i++){
+result=values[i]*k+result*(1-k);
+}
+return result;
+}
+
+function calculateRSI(values){
+if(values.length<15)return 50;
+let gains=0,losses=0;
+for(let i=values.length-14;i<values.length;i++){
+let d=values[i]-values[i-1];
+if(d>0)gains+=d;
+else losses-=d;
+}
+if(losses===0)return 100;
+let rs=(gains/14)/(losses/14);
+return 100-(100/(1+rs));
+}
+
+function update(){
+if(!candles.length)return;
+let closes=candles.map(c=>c.c);
+let last=candles[candles.length-1];
+document.getElementById("price").textContent=last.c.toFixed(4);
+document.getElementById("open").textContent=last.o.toFixed(4);
+document.getElementById("high").textContent=last.h.toFixed(4);
+document.getElementById("low").textContent=last.l.toFixed(4);
+
+let e9=ema(closes,9);
+let e21=ema(closes,21);
+let rsi=calculateRSI(closes);
+
+document.getElementById("ema9").textContent=e9.toFixed(4);
+document.getElementById("ema21").textContent=e21.toFixed(4);
+document.getElementById("rsi").textContent=rsi.toFixed(2);
+
+document.getElementById("trend").textContent=
+e9>e21?"UP":"DOWN";
+
+drawChart();
+}
+
+function drawChart(){
+let canvas=document.getElementById("chart");
+let w=canvas.clientWidth,h=canvas.clientHeight;
+let d=window.devicePixelRatio||1;
+canvas.width=w*d;canvas.height=h*d;
+let ctx=canvas.getContext("2d");
+ctx.setTransform(d,0,0,d,0,0);
+ctx.clearRect(0,0,w,h);
+
+let min=Math.min(...candles.map(c=>c.l));
+let max=Math.max(...candles.map(c=>c.h));
+let y=v=>h-10-(v-min)/(max-min||1)*(h-20);
+let step=w/candles.length;
+
+candles.forEach((c,i)=>{
+let x=i*step+step/2;
+let color=c.c>=c.o?"#16c784":"#ea5b68";
+ctx.strokeStyle=color;
+ctx.beginPath();
+ctx.moveTo(x,y(c.h));
+ctx.lineTo(x,y(c.l));
+ctx.stroke();
+ctx.fillStyle=color;
+ctx.fillRect(x-step*.3,Math.min(y(c.o),y(c.c)),
+Math.max(2,step*.6),Math.max(2,Math.abs(y(c.o)-y(c.c))));
+});
+}
+
+function generateSignal(){
+if(!candles.length)return;
+let closes=candles.map(c=>c.c);
+let e9=ema(closes,9);
+let e21=ema(closes,21);
+let rsi=calculateRSI(closes);
+
+let box=document.getElementById("signal");
+let label="WAIT",cls="wait";
+
+if(e9>e21 && rsi>50 && rsi<70){
+label="CALL (DEMO)";
+cls="call";
+}
+else if(e9<e21 && rsi<50 && rsi>30){
+label="PUT (DEMO)";
+cls="put";
+}
+
+box.textContent=label;
+box.className="signal "+cls;
+
+document.getElementById("info").textContent=
+"EMA 9: "+e9.toFixed(4)+
+" | EMA 21: "+e21.toFixed(4)+
+" | RSI: "+rsi.toFixed(2)+
+" | Simulated demo data only.";
+}
+
+function makeNewCandle(){
+let prev=candles[candles.length-1];
+let o=prev.c;
+let c=o+random(-0.5,0.5);
+candles.push({
+o,c,
+h:Math.max(o,c)+random(0,0.2),
+l:Math.min(o,c)-random(0,0.2)
+});
+if(candles.length>100)candles.shift();
+update();
+}
+
+function formatTime(s){
+return String(Math.floor(s/60)).padStart(2,"0")+":"+
+String(s%60).padStart(2,"0");
+}
+
+function showTimer(){
+document.getElementById("timer").textContent=formatTime(remaining);
+}
+
 function startTimer(){
-clearInterval(interval);
-let left=60;
-function show(){
-document.getElementById('timer').innerText=
-'00:'+String(left).padStart(2,'0');
-if(left<=0){clearInterval(interval);return;}
-left--;
+if(running)return;
+running=true;
+timer=setInterval(()=>{
+remaining--;
+if(remaining<=0){
+remaining=Number(document.getElementById("duration").value);
+makeNewCandle();
 }
-show();
-interval=setInterval(show,1000);
+showTimer();
+},1000);
 }
-risk();
+
+function stopTimer(){
+clearInterval(timer);
+timer=null;
+running=false;
+}
+
+function resetTimer(){
+stopTimer();
+remaining=Number(document.getElementById("duration").value);
+showTimer();
+}
+
+window.addEventListener("resize",drawChart);
 </script>
 </body>
 </html>
