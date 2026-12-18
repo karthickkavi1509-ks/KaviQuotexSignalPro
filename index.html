@@ -14,9 +14,9 @@ h2{text-align:center;color:#55a8ff}
 .panel{background:#101d30;border:1px solid #263952;border-radius:15px;padding:15px;margin:14px 0}
 label{display:block;color:#91a4bd;font-size:13px;margin-bottom:7px}
 input,select{width:100%;padding:13px;border-radius:9px;background:#0b1728;color:white;border:1px solid #263952;font-size:15px}
-.row{display:flex;gap:10px}
+.row{display:flex;gap:8px}
 .col{flex:1;min-width:0}
-.timer{font-size:34px;font-weight:bold;text-align:center;padding:15px;background:#0b1728;border-radius:12px}
+.timer{font-size:27px;font-weight:bold;text-align:center;padding:17px 2px;background:#0b1728;border-radius:12px;color:#55a8ff}
 .signal{font-size:25px;font-weight:bold;text-align:center;padding:22px;background:#0b1728;border-radius:12px}
 .buy{color:#16c784}.sell{color:#ea5b68}.wait{color:#f5c451}
 .small{font-size:11px;color:#91a4bd;line-height:1.5}
@@ -24,7 +24,6 @@ input,select{width:100%;padding:13px;border-radius:9px;background:#0b1728;color:
 </head>
 <body>
 <div class="wrap">
-
 <h2>KAVI QUOTEX SIGNAL PRO</h2>
 
 <div class="panel">
@@ -41,33 +40,45 @@ input,select{width:100%;padding:13px;border-radius:9px;background:#0b1728;color:
 </div>
 
 <div class="panel">
-<h3>Automatic Timer</h3>
+<h3>CANDLE COUNTDOWN</h3>
 <div class="row">
 <div class="col">
-<label>Timeframe</label>
-<select id="interval">
-<option value="60">1 Minute</option>
-<option value="300">5 Minutes</option>
-</select>
+<label>1 Minute</label>
+<div class="timer" id="t1">01:00</div>
 </div>
 <div class="col">
-<label>Next Signal In</label>
-<div class="timer" id="timer">01:00</div>
+<label>2 Minutes</label>
+<div class="timer" id="t2">02:00</div>
+</div>
+<div class="col">
+<label>5 Minutes</label>
+<div class="timer" id="t5">05:00</div>
 </div>
 </div>
-<p class="small">Automatic timer running.</p>
+<p class="small">Automatic countdown - India Time</p>
 </div>
 
 <div class="panel">
-<h3>Signal Panel</h3>
-<div class="signal wait" id="signal">WAIT</div>
-<p class="small" id="info">Waiting for automatic signal.</p>
+<h3>1 MINUTE SIGNAL</h3>
+<div class="signal wait" id="s1">WAIT</div>
+<p class="small" id="i1">Waiting for signal</p>
+</div>
+
+<div class="panel">
+<h3>2 MINUTES SIGNAL</h3>
+<div class="signal wait" id="s2">WAIT</div>
+<p class="small" id="i2">Waiting for signal</p>
+</div>
+
+<div class="panel">
+<h3>5 MINUTES SIGNAL</h3>
+<div class="signal wait" id="s5">WAIT</div>
+<p class="small" id="i5">Waiting for signal</p>
 </div>
 
 <div class="panel small">
-Demo signals only. Not connected to Quotex live or OTC market data. Do not use as real trading advice.
+DEMO SIGNALS ONLY. Not connected to Quotex live or OTC market data. Random demo signals are not trading recommendations.
 </div>
-
 </div>
 
 <script>
@@ -87,77 +98,71 @@ const pairs=[
 
 const pair=document.getElementById("pair");
 const search=document.getElementById("search");
-const interval=document.getElementById("interval");
-const timer=document.getElementById("timer");
-const signal=document.getElementById("signal");
-const info=document.getElementById("info");
 
 function loadPairs(list){
 pair.innerHTML="";
 list.forEach(p=>{
-let option=document.createElement("option");
-option.value=p;
-option.textContent=p;
-pair.appendChild(option);
+let o=document.createElement("option");
+o.value=p;
+o.textContent=p;
+pair.appendChild(o);
 });
 }
-
 loadPairs(pairs);
 pair.value="USD/INR (OTC)";
 
 search.addEventListener("input",()=>{
-let q=search.value.toLowerCase();
-let filtered=pairs.filter(p=>p.toLowerCase().includes(q));
-loadPairs(filtered);
+const old=pair.value;
+loadPairs(pairs.filter(p=>p.toLowerCase().includes(search.value.toLowerCase())));
+if(pairs.includes(old) && [...pair.options].some(o=>o.value===old)) pair.value=old;
 });
 
-let remaining=60;
-let timerId=null;
-
-function formatTime(s){
-return String(Math.floor(s/60)).padStart(2,"0")+":"+
-String(s%60).padStart(2,"0");
+function countdown(m){
+const period=m*60000;
+const left=Math.ceil((period-(Date.now()%period))/1000);
+return String(Math.floor(left/60)).padStart(2,"0")+":"+
+String(left%60).padStart(2,"0");
 }
 
-function generateSignal(){
-let value=Math.random();
-let result="WAIT";
-let cls="wait";
+function updateTimers(){
+[1,2,5].forEach(m=>{
+document.getElementById("t"+m).textContent=countdown(m);
+});
+}
+updateTimers();
+setInterval(updateTimers,250);
 
-if(value>0.65){
-result="BUY (DEMO)";
-cls="buy";
-}else if(value<0.35){
-result="SELL (DEMO)";
-cls="sell";
+function makeSignal(m){
+const value=Math.random();
+let result="WAIT",cls="wait";
+if(value>0.65){result="BUY (DEMO)";cls="buy";}
+else if(value<0.35){result="SELL (DEMO)";cls="sell";}
+
+const el=document.getElementById("s"+m);
+el.textContent=result;
+el.className="signal "+cls;
+document.getElementById("i"+m).textContent=
+pair.value+" | Demo signal | "+m+" minute";
 }
 
-signal.textContent=result;
-signal.className="signal "+cls;
-info.textContent=pair.value+" | Automatic demo signal. Not live market data.";
+function checkSignals(){
+[1,2,5].forEach(m=>{
+const period=m*60000;
+const current=Math.floor(Date.now()/period);
+const key="last"+m;
+if(window[key]===undefined || window[key]!==current){
+window[key]=current;
+makeSignal(m);
+}
+});
 }
 
-function startTimer(){
-if(timerId)clearInterval(timerId);
+checkSignals();
+setInterval(checkSignals,250);
 
-remaining=Number(interval.value);
-timer.textContent=formatTime(remaining);
-
-timerId=setInterval(()=>{
-remaining--;
-
-if(remaining<=0){
-generateSignal();
-remaining=Number(interval.value);
-}
-
-timer.textContent=formatTime(remaining);
-},1000);
-}
-
-interval.addEventListener("change",startTimer);
-
-startTimer();
+pair.addEventListener("change",()=>{
+[1,2,5].forEach(makeSignal);
+});
 </script>
 </body>
 </html>
