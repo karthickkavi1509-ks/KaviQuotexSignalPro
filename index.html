@@ -7,391 +7,157 @@
 <meta name="theme-color" content="#08111f">
 <title>KAVI QUOTEX SIGNAL PRO</title>
 <style>
-:root{--bg:#08111f;--panel:#101d30;--panel2:#14243a;--line:#263952;--txt:#eef5ff;--muted:#91a4bd;--green:#16c784;--red:#ea5b68;--blue:#55a8ff;--gold:#f5c451}
 *{box-sizing:border-box}
-body{margin:0;background:linear-gradient(145deg,#07101d,#0c1b2e);color:var(--txt);font-family:Arial,sans-serif;min-height:100vh}
-.wrap{max-width:980px;margin:auto;padding:16px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
-.brand{font-weight:800;letter-spacing:.7px;font-size:20px}
-.brand span{color:var(--blue)}
-.pill{font-size:11px;color:var(--gold);border:1px solid #6b5527;border-radius:20px;padding:6px 9px}
-.panel{background:rgba(16,29,48,.96);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0;box-shadow:0 10px 25px #0003}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.grow{flex:1;min-width:180px}
-label{display:block;color:var(--muted);font-size:12px;margin:0 0 6px}
-input,select,button{font:inherit;border-radius:10px;border:1px solid var(--line);padding:11px;background:#0b1728;color:var(--txt);min-height:42px}
-input,select{width:100%}
-button{cursor:pointer;font-weight:700}
-button:active{transform:scale(.98)}
-button.primary{background:var(--blue);color:#061321;border:0}
-button.green{background:var(--green);color:#041a12;border:0}
-button.red{background:var(--red);color:#21080c;border:0}
-button.ghost{background:#172941}
-#chart{width:100%;height:300px;display:block;background:#091523;border-radius:12px;border:1px solid #20344c}
-.chart-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
-.price{font-weight:700;font-size:18px}
-.muted{color:var(--muted);font-size:12px}
-.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
-.stat{background:#0b1728;border:1px solid var(--line);border-radius:12px;padding:12px}
-.stat b{display:block;font-size:19px;margin-top:5px}
-.signal{font-size:22px;font-weight:800;text-align:center;padding:15px;border-radius:12px;background:#0b1728;border:1px solid var(--line)}
-.signal.call{color:var(--green)}
-.signal.put{color:var(--red)}
-.signal.wait{color:var(--gold)}
-.warning{color:#f4d58a;background:#342a16;border:1px solid #685323;border-radius:10px;padding:10px;font-size:12px;line-height:1.45}
-.hidden{display:none!important}
-.small{font-size:11px;color:var(--muted);line-height:1.5}
-.section-title{font-size:15px;font-weight:800;margin-bottom:12px}
-@media(max-width:560px){
-.wrap{padding:10px}
-.panel{padding:11px}
-.statgrid{grid-template-columns:1fr 1fr 1fr}
-.stat{padding:9px}
-.stat b{font-size:16px}
-#chart{height:250px}
-.brand{font-size:17px}
-}
+body{margin:0;background:#08111f;color:#eef5ff;font-family:Arial;padding:12px}
+.wrap{max-width:550px;margin:auto}
+h2{text-align:center;color:#55a8ff}
+.panel{background:#101d30;border:1px solid #263952;border-radius:15px;padding:15px;margin:14px 0}
+label{display:block;color:#91a4bd;font-size:13px;margin-bottom:7px}
+input,select{width:100%;padding:13px;border-radius:9px;background:#0b1728;color:white;border:1px solid #263952;font-size:15px}
+.row{display:flex;gap:10px}
+.col{flex:1;min-width:0}
+.timer{font-size:34px;font-weight:bold;text-align:center;padding:15px;background:#0b1728;border-radius:12px}
+.signal{font-size:25px;font-weight:bold;text-align:center;padding:22px;background:#0b1728;border-radius:12px}
+.buy{color:#16c784}.sell{color:#ea5b68}.wait{color:#f5c451}
+.small{font-size:11px;color:#91a4bd;line-height:1.5}
 </style>
 </head>
 <body>
 <div class="wrap">
 
-<div class="top">
-<div class="brand">KAVI <span>QUOTEX</span> SIGNAL PRO</div>
-<div class="row"><span class="pill">DEMO CHART</span></div>
-</div>
-
-<main id="app">
+<h2>KAVI QUOTEX SIGNAL PRO</h2>
 
 <div class="panel">
 <div class="row">
-<div class="grow">
-<label for="pairSearch">Search OTC Pair</label>
-<input id="pairSearch" placeholder="Search pair...">
+<div class="col">
+<label>Search OTC Pair</label>
+<input id="search" placeholder="Search pair">
 </div>
-<div class="grow">
-<label for="pairSelect">Select Pair</label>
-<select id="pairSelect"></select>
+<div class="col">
+<label>Select Pair</label>
+<select id="pair"></select>
 </div>
 </div>
-</div>
-
-<div class="panel">
-<div class="chart-head">
-<div>
-<div class="muted" id="pairTitle">USD/INR (OTC)</div>
-<div class="price" id="currentPrice">1.00000</div>
-</div>
-<div class="muted">Candlestick • Simulated</div>
-</div>
-<canvas id="chart" aria-label="Simulated candlestick chart"></canvas>
-<div class="small" style="margin-top:8px">Candles shown here are locally simulated demo values, not Quotex prices.</div>
 </div>
 
 <div class="panel">
-<div class="section-title">Timer Controls</div>
+<h3>Automatic Timer</h3>
 <div class="row">
-<div class="grow">
-<label for="interval">Trade Interval</label>
+<div class="col">
+<label>Timeframe</label>
 <select id="interval">
 <option value="60">1 Minute</option>
 <option value="300">5 Minutes</option>
 </select>
 </div>
-<div class="grow">
-<label>Countdown</label>
-<div class="stat" style="font-size:23px;font-weight:800;text-align:center" id="timer">01:00</div>
+<div class="col">
+<label>Next Signal In</label>
+<div class="timer" id="timer">01:00</div>
 </div>
 </div>
-<div class="row" style="margin-top:10px">
-<button id="startBtn" class="green grow">Start</button>
-<button id="stopBtn" class="red grow">Stop</button>
-<button id="resetBtn" class="ghost grow">Reset</button>
-</div>
+<p class="small">Automatic timer running.</p>
 </div>
 
 <div class="panel">
-<div class="section-title">Signal Panel</div>
-<div id="signalBox" class="signal wait">WAIT</div>
-<div class="row" style="margin-top:10px">
-<button id="signalBtn" class="primary grow">Generate Demo Signal</button>
-</div>
-<p class="small" id="signalInfo">Signal is a simple demonstration based on simulated candles. It is not a live trading signal.</p>
+<h3>Signal Panel</h3>
+<div class="signal wait" id="signal">WAIT</div>
+<p class="small" id="info">Waiting for automatic signal.</p>
 </div>
 
-<div class="panel">
-<div class="section-title">Market Snapshot</div>
-<div class="statgrid">
-<div class="stat"><span class="muted">Open</span><b id="openVal">—</b></div>
-<div class="stat"><span class="muted">High</span><b id="highVal">—</b></div>
-<div class="stat"><span class="muted">Low</span><b id="lowVal">—</b></div>
-</div>
+<div class="panel small">
+Demo signals only. Not connected to Quotex live or OTC market data. Do not use as real trading advice.
 </div>
 
-<div class="warning">
-Important: This version uses simulated candles and demo-only signals. It is NOT connected to Quotex or its OTC feed. Do not use these values to place real trades.
-</div>
-
-</main>
 </div>
 
 <script>
-(() => {
-
-const pairs = [
-"USD/DZD (OTC)","USD/EGP (OTC)","USD/IDR (OTC)","USD/JPY (OTC)","USD/MXN (OTC)","USD/PHP (OTC)",
-"AUD/NZD (OTC)","GBP/USD (OTC)","GBP/NZD (OTC)","USD/ZAR (OTC)","NZD/USD (OTC)","GBP/CHF (OTC)",
-"USD/ARS (OTC)","NZD/JPY (OTC)","EUR/CHF (OTC)","USD/CAD (OTC)","GBP/AUD (OTC)","USD/COP (OTC)",
-"USD/BRL (OTC)","GBP/CAD (OTC)","AUD/CAD (OTC)","AUD/CHF (OTC)","AUD/JPY (OTC)","USD/INR (OTC)",
-"USD/NGN (OTC)","AUD/USD (OTC)","CAD/JPY (OTC)","USD/BDT (OTC)","USD/PKR (OTC)","CHF/JPY (OTC)",
+const pairs=[
+"USD/DZD (OTC)","USD/EGP (OTC)","USD/IDR (OTC)",
+"USD/JPY (OTC)","USD/MXN (OTC)","USD/PHP (OTC)",
+"AUD/NZD (OTC)","GBP/USD (OTC)","GBP/NZD (OTC)",
+"USD/ZAR (OTC)","NZD/USD (OTC)","GBP/CHF (OTC)",
+"USD/ARS (OTC)","NZD/JPY (OTC)","EUR/CHF (OTC)",
+"USD/CAD (OTC)","GBP/AUD (OTC)","USD/COP (OTC)",
+"USD/BRL (OTC)","GBP/CAD (OTC)","AUD/CAD (OTC)",
+"AUD/CHF (OTC)","AUD/JPY (OTC)","USD/INR (OTC)",
+"USD/NGN (OTC)","AUD/USD (OTC)","CAD/JPY (OTC)",
+"USD/BDT (OTC)","USD/PKR (OTC)","CHF/JPY (OTC)",
 "EUR/GBP (OTC)","EUR/NZD (OTC)"
 ];
 
-const $ = id => document.getElementById(id);
+const pair=document.getElementById("pair");
+const search=document.getElementById("search");
+const interval=document.getElementById("interval");
+const timer=document.getElementById("timer");
+const signal=document.getElementById("signal");
+const info=document.getElementById("info");
 
-let candles = [];
-let timerId = null;
-let remaining = 60;
-let running = false;
-let currentPair = pairs[23];
-
-function rand(min,max){
-return Math.random()*(max-min)+min;
+function loadPairs(list){
+pair.innerHTML="";
+list.forEach(p=>{
+let option=document.createElement("option");
+option.value=p;
+option.textContent=p;
+pair.appendChild(option);
+});
 }
 
-function makeCandles(){
-let p = 1 + rand(-.25,.25);
-candles = [];
+loadPairs(pairs);
+pair.value="USD/INR (OTC)";
 
-for(let i=0;i<42;i++){
-const o=p;
-const c=o+rand(-.009,.009);
-const h=Math.max(o,c)+rand(.001,.006);
-const l=Math.min(o,c)-rand(.001,.006);
-candles.push({o,h,l,c});
-p=c;
-}
-
-updateStats();
-drawChart();
-}
-
-function drawChart(){
-
-const canvas=$("chart");
-const rect=canvas.getBoundingClientRect();
-const dpr=window.devicePixelRatio||1;
-
-canvas.width=Math.max(1,Math.floor(rect.width*dpr));
-canvas.height=Math.max(1,Math.floor(rect.height*dpr));
-
-const ctx=canvas.getContext("2d");
-ctx.setTransform(dpr,0,0,dpr,0,0);
-
-const w=rect.width;
-const h=rect.height;
-const pad={l:10,r:54,t:12,b:16};
-const cw=w-pad.l-pad.r;
-const ch=h-pad.t-pad.b;
-
-ctx.clearRect(0,0,w,h);
-
-const min=Math.min(...candles.map(x=>x.l));
-const max=Math.max(...candles.map(x=>x.h));
-const span=max-min||1;
-
-const y=v=>pad.t+(max-v)/span*ch;
-
-ctx.font="10px Arial";
-ctx.fillStyle="#8fa4bd";
-ctx.strokeStyle="#1d3046";
-ctx.lineWidth=1;
-
-for(let i=0;i<=4;i++){
-const yy=pad.t+i*ch/4;
-ctx.beginPath();
-ctx.moveTo(pad.l,yy);
-ctx.lineTo(w-pad.r,yy);
-ctx.stroke();
-ctx.fillText((max-i*span/4).toFixed(4),w-pad.r+5,yy+3);
-}
-
-const step=cw/candles.length;
-const body=Math.max(3,step*.56);
-
-candles.forEach((c,i)=>{
-const x=pad.l+i*step+step/2;
-const up=c.c>=c.o;
-const color=up?"#16c784":"#ea5b68";
-
-ctx.strokeStyle=color;
-ctx.lineWidth=1.2;
-ctx.beginPath();
-ctx.moveTo(x,y(c.h));
-ctx.lineTo(x,y(c.l));
-ctx.stroke();
-
-const top=y(Math.max(c.o,c.c));
-const bottom=y(Math.min(c.o,c.c));
-
-ctx.fillStyle=color;
-ctx.fillRect(x-body/2,top,body,Math.max(2,bottom-top));
+search.addEventListener("input",()=>{
+let q=search.value.toLowerCase();
+let filtered=pairs.filter(p=>p.toLowerCase().includes(q));
+loadPairs(filtered);
 });
 
-const last=candles[candles.length-1];
-$("currentPrice").textContent=last.c.toFixed(5);
-}
-
-function updateStats(){
-const c=candles[candles.length-1];
-if(!c)return;
-
-$("openVal").textContent=c.o.toFixed(5);
-$("highVal").textContent=c.h.toFixed(5);
-$("lowVal").textContent=c.l.toFixed(5);
-$("currentPrice").textContent=c.c.toFixed(5);
-}
-
-function refreshPair(){
-currentPair=$("pairSelect").value;
-$("pairTitle").textContent=currentPair;
-makeCandles();
-$("signalBox").textContent="WAIT";
-$("signalBox").className="signal wait";
-$("signalInfo").textContent="Pair changed. Generate a new demo signal if needed.";
-}
+let remaining=60;
+let timerId=null;
 
 function formatTime(s){
-return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+return String(Math.floor(s/60)).padStart(2,"0")+":"+
+String(s%60).padStart(2,"0");
 }
 
-function showTimer(){
-$("timer").textContent=formatTime(remaining);
+function generateSignal(){
+let value=Math.random();
+let result="WAIT";
+let cls="wait";
+
+if(value>0.65){
+result="BUY (DEMO)";
+cls="buy";
+}else if(value<0.35){
+result="SELL (DEMO)";
+cls="sell";
 }
 
-function stopTimer(){
-if(timerId)clearInterval(timerId);
-timerId=null;
-running=false;
+signal.textContent=result;
+signal.className="signal "+cls;
+info.textContent=pair.value+" | Automatic demo signal. Not live market data.";
 }
 
 function startTimer(){
-if(running)return;
-running=true;
+if(timerId)clearInterval(timerId);
+
+remaining=Number(interval.value);
+timer.textContent=formatTime(remaining);
 
 timerId=setInterval(()=>{
 remaining--;
 
 if(remaining<=0){
-remaining=Number($("interval").value);
-makeNewCandle();
+generateSignal();
+remaining=Number(interval.value);
 }
 
-showTimer();
+timer.textContent=formatTime(remaining);
 },1000);
 }
 
-function makeNewCandle(){
-const prev=candles[candles.length-1];
-const o=prev.c;
-const c=o+rand(-.009,.009);
+interval.addEventListener("change",startTimer);
 
-candles.push({
-o,c,
-h:Math.max(o,c)+rand(.001,.005),
-l:Math.min(o,c)-rand(.001,.005)
-});
-
-if(candles.length>42)candles.shift();
-
-updateStats();
-drawChart();
-}
-
-function generateDemoSignal(){
-
-const recent=candles.slice(-5);
-const first=recent[0].o;
-const last=recent[recent.length-1].c;
-const delta=(last-first)/first;
-
-let label="WAIT";
-let cls="wait";
-
-if(delta>.001){
-label="CALL (DEMO)";
-cls="call";
-}
-else if(delta<-.001){
-label="PUT (DEMO)";
-cls="put";
-}
-
-$("signalBox").textContent=label;
-$("signalBox").className="signal "+cls;
-
-$("signalInfo").textContent=
-"Demo-only candle momentum: "+
-(delta*100).toFixed(3)+
-"%. Not a live feed or trading recommendation.";
-}
-
-pairs.forEach(p=>{
-const op=document.createElement("option");
-op.value=p;
-op.textContent=p;
-$("pairSelect").appendChild(op);
-});
-
-$("pairSelect").value=currentPair;
-
-$("pairSearch").addEventListener("input",e=>{
-const q=e.target.value.toLowerCase();
-const filtered=pairs.filter(p=>p.toLowerCase().includes(q));
-
-$("pairSelect").innerHTML="";
-
-filtered.forEach(p=>{
-const op=document.createElement("option");
-op.value=p;
-op.textContent=p;
-$("pairSelect").appendChild(op);
-});
-
-if(filtered.length){
-$("pairSelect").value=filtered.includes(currentPair)?currentPair:filtered[0];
-refreshPair();
-}
-});
-
-$("pairSelect").addEventListener("change",refreshPair);
-
-$("interval").addEventListener("change",()=>{
-remaining=Number($("interval").value);
-showTimer();
-});
-
-$("startBtn").addEventListener("click",startTimer);
-$("stopBtn").addEventListener("click",stopTimer);
-
-$("resetBtn").addEventListener("click",()=>{
-stopTimer();
-remaining=Number($("interval").value);
-showTimer();
-makeCandles();
-});
-
-$("signalBtn").addEventListener("click",generateDemoSignal);
-
-window.addEventListener("resize",()=>{
-if(!$("app").classList.contains("hidden"))drawChart();
-});
-
-remaining=60;
-showTimer();
-makeCandles();
-
-})();
+startTimer();
 </script>
 </body>
 </html>
