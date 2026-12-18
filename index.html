@@ -3,166 +3,99 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#08111f">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#071426">
 <title>KAVI QUOTEX SIGNAL PRO</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#08111f;color:#eef5ff;font-family:Arial;padding:12px}
-.wrap{max-width:550px;margin:auto}
-h2{text-align:center;color:#55a8ff}
-.panel{background:#101d30;border:1px solid #263952;border-radius:15px;padding:15px;margin:14px 0}
-label{display:block;color:#91a4bd;font-size:13px;margin-bottom:7px}
-input,select{width:100%;padding:13px;border-radius:9px;background:#0b1728;color:white;border:1px solid #263952;font-size:15px}
-.row{display:flex;gap:8px}
-.col{flex:1;min-width:0}
-.timer{font-size:27px;font-weight:bold;text-align:center;padding:17px 2px;background:#0b1728;border-radius:12px;color:#55a8ff}
-.signal{font-size:25px;font-weight:bold;text-align:center;padding:22px;background:#0b1728;border-radius:12px}
-.buy{color:#16c784}.sell{color:#ea5b68}.wait{color:#f5c451}
-.small{font-size:11px;color:#91a4bd;line-height:1.5}
+body{
+ margin:0;background:#071426;color:white;
+ font-family:Arial,sans-serif;padding:20px;
+}
+.app{max-width:450px;margin:auto}
+h2{text-align:center;color:#00e5a0}
+.panel{
+ background:#10233d;padding:20px;
+ border-radius:15px;margin:15px 0;
+}
+label{color:#a9bad0}
+select{
+ width:100%;padding:14px;margin-top:10px;
+ background:#071426;color:white;
+ border:1px solid #294361;border-radius:9px;
+}
+.signal{
+ text-align:center;font-size:30px;
+ font-weight:bold;color:#ffd34e;padding:25px 0;
+}
+.timer{text-align:center;font-size:35px;color:#00e5a0}
+button{
+ width:100%;padding:15px;border:0;
+ border-radius:9px;background:#00c995;
+ color:#071426;font-weight:bold;font-size:16px;
+}
+.small{text-align:center;color:#8fa6c2;font-size:12px}
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="app">
 <h2>KAVI QUOTEX SIGNAL PRO</h2>
-
 <div class="panel">
-<div class="row">
-<div class="col">
-<label>Search OTC Pair</label>
-<input id="search" placeholder="Search pair">
+<label>OTC PAIR</label>
+<select id="pair">
+<option>EUR/USD OTC</option>
+<option>GBP/USD OTC</option>
+<option>USD/JPY OTC</option>
+<option>AUD/USD OTC</option>
+<option>USD/CHF OTC</option>
+<option>EUR/GBP OTC</option>
+</select>
 </div>
-<div class="col">
-<label>Select Pair</label>
-<select id="pair"></select>
-</div>
-</div>
-</div>
-
 <div class="panel">
-<h3>CANDLE COUNTDOWN</h3>
-<div class="row">
-<div class="col">
-<label>1 Minute</label>
-<div class="timer" id="t1">01:00</div>
+<label>TIME FRAME</label>
+<select id="tf">
+<option value="60">1 Minute</option>
+<option value="120">2 Minutes</option>
+<option value="300">5 Minutes</option>
+</select>
 </div>
-<div class="col">
-<label>2 Minutes</label>
-<div class="timer" id="t2">02:00</div>
-</div>
-<div class="col">
-<label>5 Minutes</label>
-<div class="timer" id="t5">05:00</div>
-</div>
-</div>
-<p class="small">Automatic countdown - India Time</p>
-</div>
-
 <div class="panel">
-<h3>1 MINUTE SIGNAL</h3>
-<div class="signal wait" id="s1">WAIT</div>
-<p class="small" id="i1">Waiting for signal</p>
+<label>MARKET STATUS</label>
+<div class="signal" id="signal">WAIT</div>
+<div class="small" id="status">
+OTC LIVE DATA NOT CONNECTED
 </div>
-
+</div>
 <div class="panel">
-<h3>2 MINUTES SIGNAL</h3>
-<div class="signal wait" id="s2">WAIT</div>
-<p class="small" id="i2">Waiting for signal</p>
+<label>CANDLE TIMER</label>
+<div class="timer" id="timer">01:00</div>
 </div>
-
-<div class="panel">
-<h3>5 MINUTES SIGNAL</h3>
-<div class="signal wait" id="s5">WAIT</div>
-<p class="small" id="i5">Waiting for signal</p>
+<button onclick="connect()">CHECK LIVE CONNECTION</button>
+<p class="small">
+No verified Quotex OTC feed connected.
+No fabricated trading signals.
+</p>
 </div>
-
-<div class="panel small">
-DEMO SIGNALS ONLY. Not connected to Quotex live or OTC market data. Random demo signals are not trading recommendations.
-</div>
-</div>
-
 <script>
-const pairs=[
-"USD/DZD (OTC)","USD/EGP (OTC)","USD/IDR (OTC)",
-"USD/JPY (OTC)","USD/MXN (OTC)","USD/PHP (OTC)",
-"AUD/NZD (OTC)","GBP/USD (OTC)","GBP/NZD (OTC)",
-"USD/ZAR (OTC)","NZD/USD (OTC)","GBP/CHF (OTC)",
-"USD/ARS (OTC)","NZD/JPY (OTC)","EUR/CHF (OTC)",
-"USD/CAD (OTC)","GBP/AUD (OTC)","USD/COP (OTC)",
-"USD/BRL (OTC)","GBP/CAD (OTC)","AUD/CAD (OTC)",
-"AUD/CHF (OTC)","AUD/JPY (OTC)","USD/INR (OTC)",
-"USD/NGN (OTC)","AUD/USD (OTC)","CAD/JPY (OTC)",
-"USD/BDT (OTC)","USD/PKR (OTC)","CHF/JPY (OTC)",
-"EUR/GBP (OTC)","EUR/NZD (OTC)"
-];
-
-const pair=document.getElementById("pair");
-const search=document.getElementById("search");
-
-function loadPairs(list){
-pair.innerHTML="";
-list.forEach(p=>{
-let o=document.createElement("option");
-o.value=p;
-o.textContent=p;
-pair.appendChild(o);
-});
+let remaining=60;
+let interval=null;
+function updateTimer(){
+ let tf=Number(document.getElementById("tf").value);
+ remaining=tf-(Math.floor(Date.now()/1000)%tf);
+ let m=String(Math.floor(remaining/60)).padStart(2,"0");
+ let s=String(remaining%60).padStart(2,"0");
+ document.getElementById("timer").textContent=m+":"+s;
 }
-loadPairs(pairs);
-pair.value="USD/INR (OTC)";
-
-search.addEventListener("input",()=>{
-const old=pair.value;
-loadPairs(pairs.filter(p=>p.toLowerCase().includes(search.value.toLowerCase())));
-if(pairs.includes(old) && [...pair.options].some(o=>o.value===old)) pair.value=old;
-});
-
-function countdown(m){
-const period=m*60000;
-const left=Math.ceil((period-(Date.now()%period))/1000);
-return String(Math.floor(left/60)).padStart(2,"0")+":"+
-String(left%60).padStart(2,"0");
+document.getElementById("tf").onchange=()=>{
+ updateTimer();
+};
+function connect(){
+ document.getElementById("signal").textContent="WAIT";
+ document.getElementById("status").textContent=
+ "NO VERIFIED QUOTEX OTC DATA FEED";
 }
-
-function updateTimers(){
-[1,2,5].forEach(m=>{
-document.getElementById("t"+m).textContent=countdown(m);
-});
-}
-updateTimers();
-setInterval(updateTimers,250);
-
-function makeSignal(m){
-const value=Math.random();
-let result="WAIT",cls="wait";
-if(value>0.65){result="BUY (DEMO)";cls="buy";}
-else if(value<0.35){result="SELL (DEMO)";cls="sell";}
-
-const el=document.getElementById("s"+m);
-el.textContent=result;
-el.className="signal "+cls;
-document.getElementById("i"+m).textContent=
-pair.value+" | Demo signal | "+m+" minute";
-}
-
-function checkSignals(){
-[1,2,5].forEach(m=>{
-const period=m*60000;
-const current=Math.floor(Date.now()/period);
-const key="last"+m;
-if(window[key]===undefined || window[key]!==current){
-window[key]=current;
-makeSignal(m);
-}
-});
-}
-
-checkSignals();
-setInterval(checkSignals,250);
-
-pair.addEventListener("change",()=>{
-[1,2,5].forEach(makeSignal);
-});
+updateTimer();
+setInterval(updateTimer,1000);
 </script>
 </body>
 </html>
