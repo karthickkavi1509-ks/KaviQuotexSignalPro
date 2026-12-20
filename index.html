@@ -10,92 +10,231 @@
 *{box-sizing:border-box}
 body{
  margin:0;background:#071426;color:white;
- font-family:Arial,sans-serif;padding:20px;
+ font-family:Arial,sans-serif;padding:12px
 }
-.app{max-width:450px;margin:auto}
-h2{text-align:center;color:#00e5a0}
+.app{max-width:600px;margin:auto}
 .panel{
- background:#10233d;padding:20px;
- border-radius:15px;margin:15px 0;
+ background:#10233d;padding:14px;
+ border-radius:12px;margin-bottom:12px;
+ border:1px solid #263c58
 }
-label{color:#a9bad0}
-select{
- width:100%;padding:14px;margin-top:10px;
- background:#071426;color:white;
- border:1px solid #294361;border-radius:9px;
+h2{text-align:center;color:#35d6b0}
+select,button{
+ padding:12px;border:0;border-radius:8px;
+ background:#203954;color:white;margin:4px
 }
-.signal{
- text-align:center;font-size:30px;
- font-weight:bold;color:#ffd34e;padding:25px 0;
-}
-.timer{text-align:center;font-size:35px;color:#00e5a0}
-button{
- width:100%;padding:15px;border:0;
- border-radius:9px;background:#00c995;
- color:#071426;font-weight:bold;font-size:16px;
-}
-.small{text-align:center;color:#8fa6c2;font-size:12px}
+button.active{background:#087f68}
+canvas{width:100%;height:300px;background:#09182a}
+.timer{text-align:center;font-size:25px;color:#ffd166}
+.signal{text-align:center;font-size:32px;font-weight:bold}
+.buy{color:#28d9a5}
+.sell{color:#ff526c}
+.wait{color:#ffd166}
+.pressure{display:flex;justify-content:space-around;
+ font-size:19px;margin-top:12px}
 </style>
 </head>
 <body>
 <div class="app">
+
 <h2>KAVI QUOTEX SIGNAL PRO</h2>
+
 <div class="panel">
-<label>OTC PAIR</label>
-<select id="pair">
-<option>EUR/USD OTC</option>
-<option>GBP/USD OTC</option>
-<option>USD/JPY OTC</option>
-<option>AUD/USD OTC</option>
-<option>USD/CHF OTC</option>
-<option>EUR/GBP OTC</option>
-</select>
+ OTC PAIR
+ <select id="pair">
+ <option>EUR/USD OTC</option>
+ <option>GBP/USD OTC</option>
+ <option>USD/JPY OTC</option>
+ <option>USD/CHF OTC</option>
+ <option>AUD/USD OTC</option>
+ <option>USD/CAD OTC</option>
+ <option>NZD/USD OTC</option>
+ <option>EUR/GBP OTC</option>
+ <option>EUR/JPY OTC</option>
+ <option>GBP/JPY OTC</option>
+ <option>EUR/CHF OTC</option>
+ <option>GBP/CHF OTC</option>
+ <option>AUD/JPY OTC</option>
+ <option>CAD/JPY OTC</option>
+ <option>CHF/JPY OTC</option>
+ <option>Gold OTC</option>
+ <option>Bitcoin OTC</option>
+ </select>
 </div>
+
 <div class="panel">
-<label>TIME FRAME</label>
-<select id="tf">
-<option value="60">1 Minute</option>
-<option value="120">2 Minutes</option>
-<option value="300">5 Minutes</option>
-</select>
+ <button id="one" class="active"
+ onclick="setTime(1)">1 MINUTE</button>
+ <button id="five"
+ onclick="setTime(5)">5 MINUTE</button>
+ <div class="timer" id="timer">01:00</div>
 </div>
+
 <div class="panel">
-<label>MARKET STATUS</label>
-<div class="signal" id="signal">WAIT</div>
-<div class="small" id="status">
-OTC LIVE DATA NOT CONNECTED
+ <canvas id="chart" width="600" height="300"></canvas>
+ <div class="pressure">
+  <span class="buy" id="buy">BUY 50%</span>
+  <span class="sell" id="sell">SELL 50%</span>
+ </div>
 </div>
-</div>
+
 <div class="panel">
-<label>CANDLE TIMER</label>
-<div class="timer" id="timer">01:00</div>
+ <div style="text-align:center">NEXT SIGNAL</div>
+ <div class="signal wait" id="signal">WAIT</div>
+ <div style="text-align:center" id="info">
+ Waiting for timer...
+ </div>
 </div>
-<button onclick="connect()">CHECK LIVE CONNECTION</button>
-<p class="small">
-No verified Quotex OTC feed connected.
-No fabricated trading signals.
-</p>
+
+<div class="panel" style="color:#ffd166;font-size:12px">
+ DEMO MODE ONLY. Simulated candles and signals.
+ Not connected to Quotex OTC market prices.
 </div>
+
+</div>
+
 <script>
-let remaining=60;
-let interval=null;
-function updateTimer(){
- let tf=Number(document.getElementById("tf").value);
- remaining=tf-(Math.floor(Date.now()/1000)%tf);
- let m=String(Math.floor(remaining/60)).padStart(2,"0");
- let s=String(remaining%60).padStart(2,"0");
+const canvas=document.getElementById("chart");
+const ctx=canvas.getContext("2d");
+
+let timeframe=1;
+let seconds=60;
+let candles=[];
+
+function generate(){
+ candles=[];
+ let price=100;
+
+ for(let i=0;i<25;i++){
+  let open=price;
+  let close=open+(Math.random()-.5)*4;
+  let high=Math.max(open,close)+Math.random()*2;
+  let low=Math.min(open,close)-Math.random()*2;
+  candles.push({open,close,high,low});
+  price=close;
+ }
+}
+
+function pressure(c){
+ let range=Math.max(.001,c.high-c.low);
+ let body=Math.abs(c.close-c.open);
+ let strength=Math.min(100,Math.round(body/range*100));
+ let buy=c.close>=c.open?
+  50+Math.round(strength/2):
+  50-Math.round(strength/2);
+ return {buy,sell:100-buy};
+}
+
+function draw(){
+ let W=canvas.width,H=canvas.height;
+ ctx.clearRect(0,0,W,H);
+
+ let values=candles.flatMap(c=>[c.high,c.low]);
+ let min=Math.min(...values)-1;
+ let max=Math.max(...values)+1;
+
+ function y(v){
+  return H-20-(v-min)/(max-min)*(H-40);
+ }
+
+ let step=W/candles.length;
+
+ candles.forEach((c,i)=>{
+  let x=i*step+step/2;
+  let up=c.close>=c.open;
+  let color=up?"#20c99a":"#ed526b";
+
+  ctx.strokeStyle=color;
+  ctx.lineWidth=2;
+  ctx.beginPath();
+  ctx.moveTo(x,y(c.high));
+  ctx.lineTo(x,y(c.low));
+  ctx.stroke();
+
+  let top=y(Math.max(c.open,c.close));
+  let bottom=y(Math.min(c.open,c.close));
+
+  ctx.fillStyle=color;
+  ctx.fillRect(x-step*.28,top,
+   step*.56,Math.max(3,bottom-top));
+
+  let p=pressure(c);
+  ctx.fillStyle="white";
+  ctx.font="10px Arial";
+  ctx.textAlign="center";
+  ctx.fillText(up?"B "+p.buy+"%":"S "+p.sell+"%",
+   x,Math.max(12,y(c.high)-7));
+ });
+
+ let p=pressure(candles[candles.length-1]);
+ document.getElementById("buy").textContent=
+  "BUY "+p.buy+"%";
+ document.getElementById("sell").textContent=
+  "SELL "+p.sell+"%";
+}
+
+function setTime(n){
+ timeframe=n;
+ seconds=n*60;
+
+ document.getElementById("one").classList.toggle(
+  "active",n===1);
+ document.getElementById("five").classList.toggle(
+  "active",n===5);
+
+ document.getElementById("signal").textContent="WAIT";
+ document.getElementById("signal").className="signal wait";
+ document.getElementById("info").textContent=
+  "Waiting for timer...";
+}
+
+function showSignal(){
+ let recent=candles.slice(-5);
+ let up=recent.filter(c=>c.close>c.open).length;
+ let down=recent.filter(c=>c.close<c.open).length;
+
+ let total=recent.reduce((a,c)=>a+c.close-c.open,0);
+
+ let result="WAIT";
+ let cls="signal wait";
+
+ if(up>=4 && total>0){
+  result="BUY";
+  cls="signal buy";
+ }
+ else if(down>=4 && total<0){
+  result="SELL";
+  cls="signal sell";
+ }
+
+ document.getElementById("signal").textContent=result;
+ document.getElementById("signal").className=cls;
+
+ document.getElementById("info").textContent=
+  document.getElementById("pair").value+
+  " | "+timeframe+" MIN | DEMO";
+}
+
+function update(){
+ seconds--;
+
+ if(seconds<=0){
+  generate();
+  draw();
+  showSignal();
+  seconds=timeframe*60;
+ }
+
+ let m=String(Math.floor(seconds/60)).padStart(2,"0");
+ let s=String(seconds%60).padStart(2,"0");
+
  document.getElementById("timer").textContent=m+":"+s;
 }
-document.getElementById("tf").onchange=()=>{
- updateTimer();
-};
-function connect(){
- document.getElementById("signal").textContent="WAIT";
- document.getElementById("status").textContent=
- "NO VERIFIED QUOTEX OTC DATA FEED";
-}
-updateTimer();
-setInterval(updateTimer,1000);
+
+generate();
+draw();
+
+setInterval(update,1000);
 </script>
 </body>
 </html>
