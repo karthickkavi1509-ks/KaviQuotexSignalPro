@@ -3,32 +3,31 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#071426">
 <title>KAVI QUOTEX SIGNAL PRO</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#071426;color:white;font-family:Arial,sans-serif;padding:18px}
+body{margin:0;padding:18px;background:#071426;color:white;font-family:Arial}
 .app{max-width:450px;margin:auto}
-h1{text-align:center;color:#36d6ff;font-size:24px}
-.sub{text-align:center;color:#9eb4cc;font-size:13px}
-.panel{background:#10233d;border:1px solid #254360;border-radius:15px;padding:17px;margin-top:16px}
-label{display:block;margin-bottom:9px;color:#b9d0e8}
-select,input,button{width:100%;padding:13px;border-radius:9px;border:0;font-size:15px}
-select,input{background:#071426;color:white;border:1px solid #36516c}
-button{background:#12b981;color:#001b16;font-weight:bold;margin-top:13px}
+h1{text-align:center;color:#28d9ff;font-size:24px}
+.sub{text-align:center;color:#9eb4cc}
+.panel{background:#10233d;padding:17px;margin-top:16px;border-radius:15px;border:1px solid #294763}
+label{display:block;margin-bottom:10px}
+select,input,button{width:100%;padding:14px;border-radius:9px;font-size:15px}
+select,input{background:#071426;color:white;border:1px solid #42617e}
+button{margin-top:14px;background:#13c995;color:#001a12;border:0;font-weight:bold}
 button:disabled{opacity:.5}
-.preview{width:100%;max-height:260px;object-fit:contain;margin-top:12px;border-radius:10px;display:none}
-.result{text-align:center;font-size:28px;font-weight:bold;margin:15px 0}
-.reason{color:#d2e1f1;line-height:1.5}
-.small{font-size:12px;color:#9eb4cc;line-height:1.5}
-.wait{color:#ffd166}.buy{color:#20e39a}.sell{color:#ff657a}
+img{display:none;width:100%;max-height:270px;object-fit:contain;margin-top:14px;border-radius:10px}
+.result{text-align:center;font-size:32px;font-weight:bold;margin:15px}
+.buy{color:#18e69b}.sell{color:#ff6178}.wait{color:#ffd166}
+.small{font-size:12px;color:#a8bfd6;line-height:1.6}
 </style>
 </head>
 <body>
 <div class="app">
 <h1>KAVI QUOTEX SIGNAL PRO</h1>
-<p class="sub">AI Screenshot Analysis • Next Candle Prediction</p>
+<p class="sub">AI NEXT CANDLE ANALYSIS</p>
 
 <div class="panel">
 <label>Select OTC Pair</label>
@@ -48,65 +47,90 @@ button:disabled{opacity:.5}
 </div>
 
 <div class="panel">
-<label>Upload Quotex Chart Screenshot</label>
-<input id="photo" type="file" accept="image/png,image/jpeg,image/webp">
-<img id="preview" class="preview">
+<label>Upload Chart Screenshot</label>
+<input type="file" id="photo" accept="image/*">
+<img id="preview">
 <button id="analyze" onclick="analyzeChart()">ANALYZE NEXT CANDLE</button>
-<p class="small">Clear screenshot upload pannunga. Candle bodies, wicks, trend, momentum and visible support/resistance AI analyse pannum.</p>
 </div>
 
 <div class="panel">
-<div class="small">AI NEXT CANDLE PREDICTION</div>
+<div class="small">NEXT CANDLE PREDICTION</div>
 <div id="signal" class="result wait">WAITING</div>
 <div id="confidence" class="small"></div>
-<p id="reason" class="reason">Upload screenshot and press Analyze.</p>
-<div id="warning" class="small"></div>
+<p id="reason">Upload screenshot to start AI analysis.</p>
+<p id="status" class="small"></p>
 </div>
+
+<p class="small">
+AI visual estimate only. No guaranteed prediction.
+No live Quotex connection. Verify before making any trade.
+</p>
 </div>
 
 <script>
-const photo=document.getElementById("photo");
-const preview=document.getElementById("preview");
 let imageData="";
+
+const photo=document.getElementById("photo");
 
 photo.addEventListener("change",()=>{
  const file=photo.files[0];
  if(!file)return;
- if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
-  alert("Please select JPG, PNG or WEBP image");
+
+ if(!file.type.startsWith("image/")){
+  alert("Select a valid image");
   return;
  }
+
  const reader=new FileReader();
+
  reader.onload=()=>{
   const img=new Image();
+
   img.onload=()=>{
    const canvas=document.createElement("canvas");
    const scale=Math.min(1,1600/Math.max(img.width,img.height));
+
    canvas.width=Math.round(img.width*scale);
    canvas.height=Math.round(img.height*scale);
-   canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+
+   canvas.getContext("2d").drawImage(
+    img,0,0,canvas.width,canvas.height
+   );
+
    imageData=canvas.toDataURL("image/jpeg",0.82);
+
+   const preview=document.getElementById("preview");
    preview.src=imageData;
    preview.style.display="block";
   };
+
   img.src=reader.result;
  };
+
  reader.readAsDataURL(file);
 });
 
 async function analyzeChart(){
- if(!imageData){alert("First upload chart screenshot");return;}
+
+ if(!imageData){
+  alert("First upload chart screenshot");
+  return;
+ }
+
  const btn=document.getElementById("analyze");
  const signal=document.getElementById("signal");
+
  btn.disabled=true;
  btn.textContent="AI ANALYSING...";
  signal.textContent="ANALYSING";
  signal.className="result wait";
+
  document.getElementById("reason").textContent="Please wait...";
  document.getElementById("confidence").textContent="";
- document.getElementById("warning").textContent="";
+ document.getElementById("status").textContent="";
 
  try{
+
   const response=await fetch("/api/analyze",{
    method:"POST",
    headers:{"Content-Type":"application/json"},
@@ -115,24 +139,43 @@ async function analyzeChart(){
     image:imageData
    })
   });
-  const data=await response.json();
-  if(!response.ok)throw new Error(data.error||"Analysis failed");
 
-  const direction=["BUY","SELL","WAIT"].includes(data.direction)?data.direction:"WAIT";
+  const data=await response.json();
+
+  if(!response.ok){
+   throw new Error(data.error||"AI server error");
+  }
+
+  const direction=["BUY","SELL","WAIT"].includes(data.direction)
+   ?data.direction:"WAIT";
+
   signal.textContent=direction;
   signal.className="result "+direction.toLowerCase();
+
   document.getElementById("confidence").textContent=
-   "AI confidence estimate: "+(Number(data.confidence)||0)+"%";
-  document.getElementById("reason").textContent=data.reason||"Insufficient visual evidence.";
-  document.getElementById("warning").textContent=
-   "Visual estimate only. No guaranteed prediction. Confirm chart conditions yourself.";
- }catch(err){
+   "AI confidence estimate: "+data.confidence+"%";
+
+  document.getElementById("reason").textContent=
+   data.reason||"Insufficient visual evidence.";
+
+  document.getElementById("status").textContent=
+   "Analysis completed.";
+
+ }catch(error){
+
   signal.textContent="ERROR";
   signal.className="result wait";
-  document.getElementById("reason").textContent=err.message;
+
+  document.getElementById("reason").textContent=error.message;
+
+  document.getElementById("status").textContent=
+   "Check Cloudflare API setup.";
+
  }finally{
+
   btn.disabled=false;
   btn.textContent="ANALYZE NEXT CANDLE";
+
  }
 }
 </script>
