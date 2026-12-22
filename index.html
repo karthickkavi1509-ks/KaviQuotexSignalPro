@@ -3,165 +3,125 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#071426">
 <title>KAVI QUOTEX SIGNAL PRO</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#071426;color:white;
- font-family:Arial,sans-serif;padding:18px;
-}
-.app{max-width:460px;margin:auto}
-h1{text-align:center;color:#00e5a0;font-size:25px}
-.sub{text-align:center;color:#9aabc0;font-size:13px}
-.panel{
- background:#10233d;border:1px solid #244568;
- border-radius:15px;padding:16px;margin:15px 0;
-}
-label{display:block;margin:12px 0 7px;color:#b8cbe0}
-select,button{
- width:100%;padding:13px;border-radius:9px;
- border:0;font-size:15px;
-}
+body{margin:0;padding:16px;background:#071426;color:white;font-family:Arial}
+main{max-width:460px;margin:auto}
+h1{text-align:center;color:#00e5a0}
+.sub{text-align:center;color:#91a9c2;font-size:13px}
+.card{background:#10233d;border:1px solid #254363;border-radius:15px;padding:17px;margin:15px 0}
+label{display:block;color:#a9bdd3;margin:12px 0 7px}
+select,button{width:100%;padding:14px;border-radius:9px;font-size:15px}
 select{background:#071426;color:white;border:1px solid #34516e}
-button{background:#00d99a;color:#071426;font-weight:bold;margin-top:12px}
-.upload{
- border:2px dashed #00d99a;padding:22px;
- text-align:center;border-radius:12px;
- color:#00e5a0;
-}
-input[type=file]{width:100%;margin-top:12px;color:white}
-img{width:100%;margin-top:15px;border-radius:10px;display:none}
-.result{text-align:center;padding:20px}
-.signal{font-size:30px;font-weight:bold;margin:12px}
-.green{color:#00e5a0}
-.red{color:#ff5268}
-.yellow{color:#ffd45c}
-.small{font-size:12px;color:#9aabc0;line-height:1.6}
+button{background:#00dda0;color:#071426;border:0;font-weight:bold;margin-top:12px}
+.upload{border:2px dashed #00dda0;border-radius:12px;padding:20px;text-align:center}
+input{width:100%;color:white;margin-top:12px}
+img{display:none;width:100%;margin-top:15px;border-radius:10px}
+.tag{color:#00e5a0;font-size:12px}
+.signal{text-align:center;font-size:30px;font-weight:bold;color:#ffd45c;margin:15px}
+.detail{font-size:14px;line-height:1.8;color:#d5e1ed}
+.muted{color:#94a9bf;font-size:12px;line-height:1.6}
 </style>
 </head>
 <body>
-<div class="app">
+<main>
 <h1>⚡ KAVI QUOTEX</h1>
-<div class="sub">SIGNAL PRO • SCREENSHOT ANALYZER</div>
+<div class="sub">SIGNAL PRO • NEXT CANDLE PREDICTION</div>
 
-<div class="panel">
+<div class="card">
 <label>Currency Pair</label>
 <select id="pair">
+<option>CAD/CHF OTC</option>
 <option>EUR/USD</option>
 <option>GBP/USD</option>
 <option>USD/JPY</option>
 <option>EUR/JPY</option>
-<option>AUD/USD</option>
-<option>USD/CHF</option>
 <option>GBP/JPY</option>
-<option>EUR/GBP</option>
-<option>OTC Pair</option>
+<option>AUD/USD</option>
 </select>
-
 <label>Timeframe</label>
-<select id="time">
+<select id="tf">
 <option>1 Minute</option>
 <option>5 Minutes</option>
 </select>
 </div>
 
-<div class="panel">
+<div class="card">
 <h3>📸 Upload Chart Screenshot</h3>
 <div class="upload">
-Choose your Quotex chart screenshot
-<input type="file" id="photo" accept="image/*">
+Choose your chart image
+<input type="file" id="file" accept="image/*">
 </div>
 <img id="preview">
+<button onclick="prepare()">ANALYZE SCREENSHOT</button>
 </div>
 
-<div class="panel">
-<h3>📊 Manual Trend Assessment</h3>
-<p class="small">Screenshot-ஐ பார்த்து கீழே உள்ள trend details-ஐ தேர்வு செய்.</p>
-
-<label>EMA 9 / EMA 21 Trend</label>
-<select id="ema">
-<option value="0">Not sure</option>
-<option value="1">EMA 9 above EMA 21</option>
-<option value="-1">EMA 9 below EMA 21</option>
-</select>
-
-<label>RSI Direction</label>
-<select id="rsi">
-<option value="0">Not sure</option>
-<option value="1">Above 50</option>
-<option value="-1">Below 50</option>
-</select>
-
-<label>MACD Direction</label>
-<select id="macd">
-<option value="0">Not sure</option>
-<option value="1">Bullish</option>
-<option value="-1">Bearish</option>
-</select>
-
-<button onclick="analyze()">ANALYZE SIGNAL</button>
+<div class="card">
+<div class="tag">NEXT CANDLE ANALYSIS</div>
+<div class="signal" id="signal">WAITING</div>
+<div class="detail">
+<div>Pair: <b id="outPair">CAD/CHF OTC</b></div>
+<div>Timeframe: <b id="outTime">1 Minute</b></div>
+<div>Trend: <b id="trend">Waiting for analysis</b></div>
+<div>Next candle: <b id="next">Not available</b></div>
+<div>Support: <b id="support">--</b></div>
+<div>Resistance: <b id="resistance">--</b></div>
+<div>Confidence: <b id="confidence">Not available</b></div>
+</div>
+<p class="muted" id="explain">
+Upload screenshot and send it to ChatGPT for actual visual analysis.
+</p>
 </div>
 
-<div class="panel result">
-<div class="small">NEXT CANDLE ASSESSMENT</div>
-<div class="signal yellow" id="signal">WAIT</div>
-<div id="details" class="small">Select indicators and analyze.</div>
+<div class="card">
+<h3>How to get prediction?</h3>
+<p class="muted">
+Upload your screenshot, then attach the same image in ChatGPT. ChatGPT can visually inspect the chart and provide BUY / SELL / WAIT with reasoning.
+</p>
 </div>
-
-<div class="small" style="text-align:center">
-KAVI QUOTEX SIGNAL PRO<br>
-Educational analysis only. No guaranteed predictions.
-</div>
-</div>
+<p class="muted" style="text-align:center">KAVI QUOTEX SIGNAL PRO<br>Predictions are not guaranteed.</p>
+</main>
 
 <script>
-const photo=document.getElementById('photo');
-photo.addEventListener('change',function(){
- const file=this.files[0];
- if(!file)return;
- if(!file.type.startsWith('image/')){
- alert('Please select an image');return;
+const file=document.getElementById('file');
+let imageReady=false;
+
+file.onchange=()=>{
+ const f=file.files[0];
+ if(!f)return;
+ if(!f.type.startsWith('image/')){
+ alert('Select a valid image');return;
  }
  const reader=new FileReader();
  reader.onload=e=>{
- const img=document.getElementById('preview');
- img.src=e.target.result;
- img.style.display='block';
+ document.getElementById('preview').src=e.target.result;
+ document.getElementById('preview').style.display='block';
+ imageReady=true;
+ document.getElementById('signal').textContent='SCREENSHOT READY';
+ document.getElementById('trend').textContent='Awaiting visual analysis';
+ document.getElementById('next').textContent='Not available';
+ document.getElementById('support').textContent='--';
+ document.getElementById('resistance').textContent='--';
+ document.getElementById('confidence').textContent='Not available';
+ document.getElementById('explain').textContent=
+ 'Screenshot uploaded. Send this image to ChatGPT for analysis.';
  };
- reader.readAsDataURL(file);
-});
+ reader.readAsDataURL(f);
+};
 
-function analyze(){
- const e=Number(document.getElementById('ema').value);
- const r=Number(document.getElementById('rsi').value);
- const m=Number(document.getElementById('macd').value);
- const total=e+r+m;
- const signal=document.getElementById('signal');
- const details=document.getElementById('details');
-
- signal.className='signal';
- if(total===3){
- signal.textContent='STRONG BUY';
- signal.classList.add('green');
- }else if(total===2){
- signal.textContent='BUY';
- signal.classList.add('green');
- }else if(total===-3){
- signal.textContent='STRONG SELL';
- signal.classList.add('red');
- }else if(total===-2){
- signal.textContent='SELL';
- signal.classList.add('red');
- }else{
- signal.textContent='WAIT';
- signal.classList.add('yellow');
+function prepare(){
+ if(!imageReady){
+ alert('First upload chart screenshot');
+ return;
  }
- details.textContent=
- 'Pair: '+document.getElementById('pair').value+
- ' | Timeframe: '+document.getElementById('time').value+
- ' | Indicator score: '+total+'/3. This is an indicator-based assessment, not image AI analysis or a verified next-candle prediction.';
+ document.getElementById('outPair').textContent=
+ document.getElementById('pair').value;
+ document.getElementById('outTime').textContent=
+ document.getElementById('tf').value;
+ alert('Screenshot ready. Attach this image in ChatGPT to get actual prediction.');
 }
 </script>
 </body>
